@@ -1,0 +1,15 @@
+node_modules/
+dist/
+out/
+coverage/
+*.log
+.env
+.env.*
+*.local
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 评测原始日志需脱敏后入库；本地临时产物不入库
+eval/tmp/
