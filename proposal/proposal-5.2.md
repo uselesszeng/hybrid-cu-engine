@@ -3,8 +3,9 @@
 > 状态：开题阶段草案（2027-01）｜待 Mentor 确认后开工
 > 赛事：魔搭 AI 公开赛 2027 · 方向五 Personal Agent · 课题 5.2
 > 出题方：Simplex AI（开源个人智能体 Linger）｜Mentor：张博、宾俊文
+> 仓库跟踪：https://cnb.cool/TJ-coding/hybrid-cu-engine ｜ 报名 #1 ｜ 待 Mentor 确认 #2 ｜ 招队友 #19
 
-**团队**：1 人，可扩至 3 人（缺 1 名多模态 Grounding / 评测方向队友）
+**团队**：1 人（可扩至 3 人）｜招募中：多模态 Grounding / 评测方向 1 名，跟踪见 issue #19
 **交付形态**：独立开源仓库 · Apache-2.0 · 标准 MCP Server + TypeScript SDK
 
 ## 1. 目标
