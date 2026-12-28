@@ -1,6 +1,6 @@
 # 参赛进展（课题 5.2）
 
-> 更新：2026-12-28 18:05（北京时间）。本文件记录报名、仓库与阶段节点，详细留痕见本地赛事追踪与 CNB Issue。
+> 更新：2026-12-28 20:12（北京时间）。本文件记录报名、仓库与阶段节点，详细留痕见本地赛事追踪与 CNB Issue。
 
 ## 当前状态
 
@@ -13,7 +13,12 @@
 
 - CNB 主仓：https://cnb.cool/TJ-coding/hybrid-cu-engine
 - GitHub 镜像：https://github.com/uselesszeng/hybrid-cu-engine （CNB → GitHub 单向同步）
-- 备选课题 5.1 仓库：https://github.com/uselesszeng/event-driven-personal-agent
+- 备选课题 5.1：CNB 主仓 https://cnb.cool/TJ-coding/event-driven-personal-agent ；GitHub 镜像 https://github.com/uselesszeng/event-driven-personal-agent
+
+## 报名与备选情况
+
+- 报名：2026-12-25 已提交（主选 5.2，备选 5.1），个人参赛；如需组队须在 2027-01-10 18:00 前完成
+- 备选 5.1 已提前建仓并完成骨架（事件模型、合并与插队路由、增量上下文、非阻塞总线、回放基准说明、开题提案）， Mentor 若调整方向可快速切换
 
 ## 下一步
 

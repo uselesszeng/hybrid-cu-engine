@@ -6,5 +6,6 @@
 
 ### Added
 
+- 登记备选课题 5.1 的 CNB 主仓与 GitHub 镜像地址，进展文档补充报名与备选情况
 - 参赛进展文档 docs/progress.md：报名状态、仓库镜像、阶段节点与下一步
 - 备选课题 5.1 独立仓库（事件驱动 Personal Agent）与 GitHub 镜像地址登记
