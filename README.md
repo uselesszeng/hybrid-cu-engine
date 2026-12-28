@@ -110,3 +110,9 @@
 ## 许可证
 
 Apache-2.0，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+
+## 进展与镜像
+
+- 参赛进展：[docs/progress.md](docs/progress.md)
+- GitHub 镜像：https://github.com/uselesszeng/hybrid-cu-engine （CNB → GitHub 单向同步）
+- 备选课题 5.1 仓库：https://github.com/uselesszeng/event-driven-personal-agent
