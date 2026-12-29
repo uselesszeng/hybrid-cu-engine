@@ -229,6 +229,53 @@ class SensitiveAndGeometryTest(unittest.TestCase):
         self.assertEqual(refs, sorted(refs, key=lambda r: int(r[2:])))             # 仍按文档顺序
         self.assertLessEqual(len(compact.render(cut)), len(compact.render(view)))
 
+    def test_nested_children_without_refs_keep_parent_chain(self):
+        """M-1：自动编号 + 嵌套 children 时父链不能丢。"""
+        nested = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
+            {"role": "web_area", "name": "页", "x": 0, "y": 0, "width": 1280, "height": 800, "children": [
+                {"role": "navigation", "name": "主导航", "x": 0, "y": 0, "width": 1280, "height": 40, "children": [
+                    {"role": "link", "name": "首页", "x": 0, "y": 8, "width": 48, "height": 24},
+                ]},
+                {"role": "menu", "name": "账户菜单", "visible": False, "x": 0, "y": 40, "width": 160, "height": 80, "children": [
+                    {"role": "menuitem", "name": "删除", "x": 0, "y": 40, "width": 160, "height": 32},
+                    {"role": "menuitem", "name": "重命名", "x": 0, "y": 72, "width": 160, "height": 32},
+                ]},
+            ]},
+        ]}
+        flat = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
+            {"ref": "@e0", "role": "web_area", "name": "页", "x": 0, "y": 0, "width": 1280, "height": 800},
+            {"ref": "@e1", "role": "navigation", "name": "主导航", "x": 0, "y": 0, "width": 1280, "height": 40, "parent": "@e0"},
+            {"ref": "@e2", "role": "link", "name": "首页", "x": 0, "y": 8, "width": 48, "height": 24, "parent": "@e1"},
+            {"ref": "@e3", "role": "menu", "name": "账户菜单", "visible": False, "x": 0, "y": 40, "width": 160, "height": 80, "parent": "@e0"},
+            {"ref": "@e4", "role": "menuitem", "name": "删除", "x": 0, "y": 40, "width": 160, "height": 32, "parent": "@e3"},
+            {"ref": "@e5", "role": "menuitem", "name": "重命名", "x": 0, "y": 72, "width": 160, "height": 32, "parent": "@e3"},
+        ]}
+        nv, fv = compact.compact(nested), compact.compact(flat)
+        self.assertEqual(compact.refs_of(nv), ["@e0", "@e1", "@e2"])      # 隐藏菜单及其子节点全部裁掉
+        self.assertEqual(nv["stats"]["dropped"]["invisible"], 3)
+        self.assertEqual([(e["ref"], e["role"], e["depth"]) for e in nv["elements"]],
+                         [(e["ref"], e["role"], e["depth"]) for e in fv["elements"]])
+        self.assertEqual(nv["elements"][2]["depth"], 2)
+        self.assertNotIn("menuitem", compact.render(nv))
+
+    def test_nested_children_with_zero_size_parent_dropped(self):
+        nested = {"platform": "desktop", "source": "uia", "nodes": [
+            {"control_type": "Window", "name": "w", "x": 0, "y": 0, "width": 100, "height": 100, "children": [
+                {"control_type": "Pane", "name": "p", "width": 0, "height": 0, "children": [
+                    {"control_type": "Button", "name": "b", "x": 0, "y": 0, "width": 10, "height": 10, "patterns": ["Invoke"]},
+                ]},
+            ]},
+        ]}
+        self.assertEqual(compact.refs_of(compact.compact(nested)), ["@e0"])
+
+    def test_flatten_does_not_mutate_input(self):
+        raw = {"platform": "web", "source": "cdp", "nodes": [
+            {"role": "web_area", "name": "页", "x": 0, "y": 0, "width": 10, "height": 10, "children": [
+                {"role": "button", "name": "b", "x": 0, "y": 0, "width": 10, "height": 10}]}]}
+        compact.compact(raw)
+        self.assertNotIn("ref", raw["nodes"][0])
+        self.assertNotIn("ref", raw["nodes"][0]["children"][0])
+
 
 if __name__ == "__main__":
     unittest.main()

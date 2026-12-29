@@ -237,6 +237,13 @@ class UnknownHaltTest(unittest.TestCase):
         self.assertEqual(res.steps[0].status, "unknown")
         self.assertEqual(res.steps[1].status, "verified")   # 第二步观察到了对话框变化
 
+    def test_unknown_halts_even_read_steps(self):
+        env = ScriptedAdapter([snap("web/web_canvas_before.json"), snap("web/web_canvas_after.json")])
+        res = interact.run_actions(env, [interact.Action("drag", "@e3", x=300, y=200),
+                                         interact.Action("read", "@e2"), interact.Action("takeover", "@e2")])
+        self.assertEqual(len(res.steps), 1)
+        self.assertFalse(res.takeover)
+
     def test_on_unknown_rejects_unknown_value(self):
         env = ScriptedAdapter([snap("web/web_canvas_before.json")])
         with self.assertRaises(ValueError):

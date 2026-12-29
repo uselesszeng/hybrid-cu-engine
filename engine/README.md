@@ -8,8 +8,8 @@
 |---|---|---|
 | `compact.py` | L0 紧凑结构化视图：归一化 UIA / CDP 两种快照，裁掉不可见、重复容器、无名非交互节点；输出 `ref / role / name / value / 坐标 / 可操作性` | #10 |
 | `budget.py` | 24K token 预算器：确定性 token 估算，按「系统提示 > 当前任务 > 最近观察 > 工具 schema」分配，超预算逐级降级且不截断 ref | #10 |
-| `verify.py` | 写操作后置核验：操作前快照 + 操作 + 操作后快照 → `verified / false_success / unknown` 与原因 | #12 |
-| `interact.py` | 统一读 / 写动作抽象（`Action`）+ 核验编排（`execute_action` / `run_actions`），适配器可注入；假成功自动重试并升级人工接管，unknown 标记需 L2 | #12 #13 |
+| `verify.py` | 写操作后置核验：操作前快照 + 操作 + 操作后快照 → `verified / false_success / unknown` 与原因；显式 ref 按 ref 对齐，自动编号按 `(role, name)` 序列对齐 | #12 |
+| `interact.py` | 统一读 / 写动作抽象（`Action`）+ 核验编排（`execute_action` / `run_actions`），适配器可注入；假成功自动重试并升级人工接管，unknown 标记需 L2 且默认停止后续步骤 | #12 #13 |
 
 ## 快照格式（`hce.snapshot.v1`，所有模块的公共输入）
 
@@ -30,21 +30,29 @@
 ```
 
 UIA 节点用 `control_type` / `patterns` / `offscreen` / `parent_ref` 字段，详见 `compact.py` 模块说明。
+节点列表可以是扁平的（`parent` / `parent_ref` 指向父节点）或嵌套的 `children`，两种写法得到同一结果；
+来源不带 `ref` 时，先按前序遍历给所有节点（含嵌套）赋临时 `@eN` 建父链，裁剪后对保留元素重新按文档顺序编号。
 `fixtures/` 里有 Web / Desktop 两类真实结构的样例。
 
 ## 已知限制（如实）
 
-- **自动编号的 ref 可能漂移**：来源快照不带 `ref` 时，紧凑视图按裁剪后的文档顺序编号。被裁掉的节点
-  （不可见 / 重复容器 / 无名）不占编号，所以无关的隐藏节点插入不会引起漂移；但**可见**节点的插入仍会让
-  编号整体偏移。`verify.py` 对自动编号快照做漂移检测（多数共同 ref 的角色 / 名称同时变化、增删很少），
-  命中即降级为 `unknown`，而不是 `verified`。根本解法是驱动层提供稳定 ref（CDP `backendNodeId` / UIA `RuntimeId`）。
+- **自动编号快照的核验不按 ref 对齐，而按序列对齐**：来源快照不带 `ref` 时，紧凑视图按裁剪后的文档顺序编号，
+  编号会随可见节点的插入 / 删除整体偏移。因此 `verify.py` 在自动编号模式下把前后元素序列按 `(role, name)`
+  做序列对齐（`difflib.SequenceMatcher`），只有**对齐上的元素自身发生变化**（值 / 状态 / 是否可用 / 改名）
+  或 URL / 标题 / 对话框 / 标签页 / 窗口集合变化才算生效证据；纯插入 / 纯删除不算（给 `unknown`）。
+  覆盖范围：可见节点插在**任意位置**（含顶部、中部、只有 2 个元素的快照）都不会把无效操作判成 `verified`；
+  真实生效的输入 / 开关切换不会因无关插入被判假成功。局限：`replace` 段里同角色同矩形的元素被视为
+  「同一元素改名」，同名的相邻元素可能被错位对齐；`focus_ref` / `element_gone` / `element_present` 里的 ref
+  会先经对齐转换再比较，**自动编号快照下不要用 ref 写显式预期**。根本解法是驱动层提供稳定 ref
+  （CDP `backendNodeId` / UIA `RuntimeId`）。
 - **密码 / 敏感值不进视图**：`type=password`、UIA `IsPassword`、显式 `sensitive` 的节点 `value` 固定遮蔽为 `••••`；
   对已有内容的敏感输入框做 `type` 核验只能给 `unknown`。
 - **scroll / hover 不核验**：它们不改变状态，由驱动执行后直接记为 `read`，不触发重试与人工接管。
 - **预期在操作前已成立**：显式预期全部满足、但在操作前快照上也全部成立且快照无变化时，返回 `unknown`
   （`already_satisfied = true`），不会被判为 `verified`。
-- **unknown 之后默认停止**：`run_actions(on_unknown="halt")`（默认）在某步 `unknown` 后不再执行后续写操作；
-  需要继续可传 `on_unknown="continue"`。
+- **unknown 之后默认停止**：`run_actions(on_unknown="halt")`（默认）在某步 `unknown` 后**不再执行后续任何步骤**
+  （含 read / scroll / takeover）；需要继续可传 `on_unknown="continue"`。
+- **操作后无可观测元素**：操作后快照为空或元素全部被裁掉时判 `unknown`，不会把「元素全部消失」当成生效证据。
 
 ## 最小示例
 

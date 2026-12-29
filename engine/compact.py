@@ -222,8 +222,42 @@ def _assign_refs(nodes: Iterable[dict[str, Any]]) -> None:
             i += 1
 
 
+def _assign_refs_deep(items: Any, used: set[str] | None = None, counter: list[int] | None = None) -> None:
+    """递归给没有 ref 的节点按前序顺序赋 @eN（嵌套 children 与扁平列表一视同仁）。"""
+    if used is None:
+        used = set()
+        counter = [0]
+
+        def _collect(xs: Any) -> None:
+            for n in xs or []:
+                if isinstance(n, dict):
+                    if n.get("ref"):
+                        used.add(str(n["ref"]))
+                    _collect(n.get("children"))
+        _collect(items)
+    for n in items or []:
+        if not isinstance(n, dict):
+            continue
+        if not n.get("ref"):
+            while f"@e{counter[0]}" in used:
+                counter[0] += 1
+            n["ref"] = f"@e{counter[0]}"
+            used.add(n["ref"])
+            counter[0] += 1
+        _assign_refs_deep(n.get("children"), used, counter)
+
+
 def _flatten(raw_nodes: Any) -> list[dict[str, Any]]:
-    """嵌套 children → 扁平文档顺序；记录 _depth / _parent。"""
+    """嵌套 children → 扁平文档顺序；记录 _depth / _parent。
+
+    先给所有节点（含嵌套）赋好 ref，再用 ref 建父链，否则自动编号时子节点的父引用会丢失。
+    """
+    def _copy(items: Any) -> list[dict[str, Any]]:
+        return [dict(n, children=_copy(n.get("children"))) if isinstance(n, dict) else n
+                for n in (items or [])]
+
+    raw_nodes = _copy(raw_nodes)
+    _assign_refs_deep(raw_nodes)
     out: list[dict[str, Any]] = []
 
     def walk(items: Any, parent: str | None, depth: int) -> None:

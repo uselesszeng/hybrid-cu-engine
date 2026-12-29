@@ -5,7 +5,7 @@
   交给人。本文件不实现任何真实驱动；真实驱动（CDP / UIA）在别处实现并注入。
 - :func:`execute_action` 做「前快照 → 执行 → 后快照 → verify_write」的闭环。
 - :func:`run_actions` 串起多步：假成功自动重试，连续失败升级到人工接管；unknown 标记需 L2，
-  默认 ``on_unknown="halt"``（后续写操作不再执行）。
+  默认 ``on_unknown="halt"``（之后不再执行任何后续步骤，含 read / scroll / takeover）。
 
 不送给驱动的动作：``takeover`` 与 ``sensitive=True`` 的动作在任何档位都**不执行**，直接请求人工接管；
 ``read / observe`` 只看快照；``scroll / hover`` 由驱动执行但不核验、不触发重试与接管。
@@ -159,7 +159,8 @@ def run_actions(adapter: Adapter, actions: list[Action], *, max_retries: int = 1
     - ``continue``：记录失败，继续下一步
 
     unknown（结构化无法确认）不重试，标记 ``needs_vision`` 交给 L2；默认视为未成功，
-    并按 ``on_unknown`` 决定是否继续：``halt``（默认，后续写操作不再执行）或 ``continue``。
+    并按 ``on_unknown`` 决定是否继续：``halt``（默认，之后不再执行任何后续步骤，含 read / scroll / takeover）
+    或 ``continue``。
     """
     if on_unknown not in ("halt", "continue"):
         raise ValueError(f"on_unknown 只能是 halt 或 continue，收到 {on_unknown!r}")

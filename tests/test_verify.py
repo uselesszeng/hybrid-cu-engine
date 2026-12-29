@@ -217,15 +217,52 @@ class AutoRefDriftTest(unittest.TestCase):
         ]}
         self.assertEqual([e["ref"] for e in verify._compact.compact(snap)["elements"]], ["@e0", "@e1"])
 
-    def test_auto_refs_visible_insertion_drift_is_unknown(self):
+    def test_auto_refs_visible_insertion_at_top_is_not_verified(self):
         after = self._after_with({"tag": "div", "role": "banner", "name": "横幅", "x": 0, "y": 0, "width": 1280, "height": 30}, 1)
         v = verify.verify_write(self.BEFORE, {"type": "click", "ref": "@e2"}, after)
+        self.assertIn(v["status"], ("unknown", "false_success"))
         self.assertEqual(v["status"], "unknown")
-        self.assertIn("漂移", v["reasons"][0])
-        self.assertTrue(verify.ref_drift(verify.fingerprint(self.BEFORE), verify.fingerprint(after)))
+        self.assertIn("插入 / 删除", v["reasons"][0])
 
-    def test_explicit_refs_are_not_subject_to_drift_check(self):
-        # 同样是「全部元素身份变化、无增删」：显式 ref 时是真实的页面重绘，应 verified；自动编号时才降级
+    def test_middle_visible_insertion_is_not_verified(self):
+        """H-1 探针：6 个可见元素，在第 4 位插入可见按钮，其余不变 → 不得 verified。"""
+        nodes = [
+            {"role": "web_area", "name": "页", "x": 0, "y": 0, "width": 1280, "height": 800},
+            {"role": "heading", "name": "标题", "x": 0, "y": 10, "width": 300, "height": 30},
+            {"role": "textbox", "name": "输入", "x": 0, "y": 50, "width": 200, "height": 30},
+            {"role": "button", "name": "提交", "x": 0, "y": 90, "width": 80, "height": 30},
+            {"role": "text", "name": "说明", "x": 0, "y": 130, "width": 300, "height": 20},
+            {"role": "link", "name": "帮助", "x": 0, "y": 160, "width": 60, "height": 20},
+        ]
+        before = {"platform": "web", "source": "cdp", "url": "u", "title": "t", "nodes": nodes}
+        after = {"platform": "web", "source": "cdp", "url": "u", "title": "t", "nodes": nodes[:3] + [
+            {"role": "button", "name": "新按钮", "x": 0, "y": 90, "width": 80, "height": 30}] + nodes[3:]}
+        v = verify.verify_write(before, {"type": "click", "ref": "@e1"}, after)
+        self.assertIn(v["status"], ("unknown", "false_success"))
+        self.assertEqual(v["status"], "unknown")
+
+    def test_tiny_snapshot_top_insertion_is_not_verified(self):
+        """H-1 探针：仅 2 个可见元素 + 顶部插入 → 不得 verified。"""
+        before = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
+            {"role": "web_area", "name": "页", "x": 0, "y": 0, "width": 1280, "height": 800},
+            {"role": "button", "name": "提交", "x": 0, "y": 90, "width": 80, "height": 30}]}
+        after = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
+            {"role": "web_area", "name": "页", "x": 0, "y": 0, "width": 1280, "height": 800},
+            {"role": "status", "name": "已保存", "x": 0, "y": 0, "width": 200, "height": 20},
+            {"role": "button", "name": "提交", "x": 0, "y": 90, "width": 80, "height": 30}]}
+        v = verify.verify_write(before, {"type": "click", "ref": "@e1"}, after)
+        self.assertIn(v["status"], ("unknown", "false_success"))
+        self.assertEqual(v["status"], "unknown")
+
+    def test_alignment_design(self):
+        after = self._after_with({"tag": "div", "role": "status", "name": "已保存", "x": 0, "y": 0, "width": 200, "height": 20}, 1)
+        al = verify.align_auto(verify._compact.compact(self.BEFORE), verify._compact.compact(after))
+        self.assertEqual(len(al.pairs), 4)          # 4 个原有元素全部对齐，不受插入影响
+        self.assertEqual((al.inserted, al.removed), (1, 0))
+        self.assertEqual(al.changes, [])
+
+    def test_explicit_ref_mode_unchanged(self):
+        # 显式 ref：按 ref 对齐，全部元素改名 → verified（真实页面重绘）；自动编号：同位置同角色同矩形也视为改名 → verified
         before = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
             {"ref": "@e0", "role": "web_area", "name": "A", "x": 0, "y": 0, "width": 10, "height": 10},
             {"ref": "@e1", "role": "textbox", "name": "x", "x": 0, "y": 0, "width": 10, "height": 10},
@@ -236,11 +273,104 @@ class AutoRefDriftTest(unittest.TestCase):
             {"ref": "@e1", "role": "link", "name": "y", "x": 0, "y": 0, "width": 10, "height": 10},
             {"ref": "@e2", "role": "button", "name": "c", "x": 0, "y": 0, "width": 10, "height": 10},
             {"ref": "@e3", "role": "text", "name": "s", "x": 0, "y": 0, "width": 10, "height": 10}]}
-        self.assertTrue(verify.ref_drift(verify.fingerprint(before), verify.fingerprint(after)))
         self.assertEqual(verify.verify_write(before, {"type": "click", "ref": "@e2"}, after)["status"], "verified")
         auto_b = {**before, "nodes": [{k: v for k, v in n.items() if k != "ref"} for n in before["nodes"]]}
         auto_a = {**after, "nodes": [{k: v for k, v in n.items() if k != "ref"} for n in after["nodes"]]}
-        self.assertEqual(verify.verify_write(auto_b, {"type": "click", "ref": "@e2"}, auto_a)["status"], "unknown")
+        self.assertEqual(verify.verify_write(auto_b, {"type": "click", "ref": "@e2"}, auto_a)["status"], "verified")
+
+
+class AutoRefRealEffectTest(unittest.TestCase):
+    """H-2：自动编号快照下真实生效的 type / 开关切换，不因无关插入被判假成功。"""
+
+    def _pair(self, mutate, insert):
+        before = {"platform": "web", "source": "cdp", "url": "u", "title": "t", "nodes": [
+            {"role": "web_area", "name": "页", "x": 0, "y": 0, "width": 1280, "height": 800},
+            {"role": "textbox", "tag": "input", "name": "搜索关键词", "value": "", "x": 40, "y": 40, "width": 320, "height": 32},
+            {"role": "checkbox", "tag": "input", "name": "同意条款", "x": 40, "y": 100, "width": 16, "height": 16},
+            {"role": "button", "tag": "button", "name": "搜索", "x": 370, "y": 40, "width": 80, "height": 32},
+        ]}
+        after = {"platform": "web", "source": "cdp", "url": "u", "title": "t",
+                 "nodes": [dict(n) for n in before["nodes"]]}
+        mutate(after["nodes"])
+        after["nodes"].insert(1, insert)
+        return before, after
+
+    STATUS = {"role": "status", "name": "已保存", "x": 0, "y": 0, "width": 200, "height": 20}
+
+    def test_real_type_with_top_insertion_is_verified(self):
+        def mutate(nodes):
+            nodes[1]["value"] = "键盘"
+        before, after = self._pair(mutate, self.STATUS)
+        v = verify.verify_write(before, {"type": "type", "ref": "@e1", "text": "键盘"}, after)
+        self.assertEqual(v["status"], "verified", v["reasons"])
+        self.assertIn("值已包含输入文本", v["reasons"][0])
+
+    def test_real_toggle_with_top_insertion_is_verified(self):
+        def mutate(nodes):
+            nodes[2]["checked"] = True
+        before, after = self._pair(mutate, self.STATUS)
+        v = verify.verify_write(before, {"type": "click", "ref": "@e2"}, after)
+        self.assertEqual(v["status"], "verified", v["reasons"])
+
+    def test_type_not_applied_with_top_insertion_is_false_success(self):
+        before, after = self._pair(lambda nodes: None, self.STATUS)
+        v = verify.verify_write(before, {"type": "type", "ref": "@e1", "text": "键盘"}, after)
+        self.assertEqual(v["status"], "false_success")
+
+    def test_end_to_end_type_performed_once_no_takeover(self):
+        from engine import interact
+
+        def mutate(nodes):
+            nodes[1]["value"] = "键盘"
+        before, after = self._pair(mutate, self.STATUS)
+
+        class Env:
+            def __init__(self):
+                self.snaps = [before, after]
+                self.i = 0
+                self.performed = []
+                self.takeovers = []
+
+            def observe(self):
+                import copy
+                return copy.deepcopy(self.snaps[self.i])
+
+            def perform(self, action):
+                self.performed.append(action.type)
+                self.i = min(self.i + 1, 1)
+                return interact.ActionOutcome(True)
+
+            def request_takeover(self, reason, action=None):
+                self.takeovers.append(reason)
+                return interact.TakeoverResult(True)
+
+        env = Env()
+        res = interact.run_actions(env, [interact.Action("type", "@e1", "键盘")])
+        self.assertEqual(env.performed, ["type"])       # 不重复输入
+        self.assertEqual(env.takeovers, [])
+        self.assertTrue(res.success)
+        self.assertFalse(res.false_success)
+
+    def test_explicit_expect_value_in_auto_mode(self):
+        def mutate(nodes):
+            nodes[1]["value"] = "键盘"
+        before, after = self._pair(mutate, self.STATUS)
+        v = verify.verify_write(before, {"type": "type", "ref": "@e1", "text": "键盘", "expect": {"value": "键盘"}}, after)
+        self.assertEqual(v["status"], "verified")
+        self.assertEqual([c["check"] for c in v["checks"]], ["value"])
+
+
+class EmptyAfterViewTest(unittest.TestCase):
+    """L-1：操作后元素全部被裁掉 → unknown，而不是 verified「消失元素」。"""
+
+    def test_all_elements_pruned_after_is_unknown(self):
+        p = pair("web_search_submit")
+        before = helpers.load_fixture(p["before"])
+        after = {"platform": "web", "source": "cdp", "url": "https://sandbox.local/search", "title": "搜索",
+                 "nodes": [{"ref": "@e0", "role": "web_area", "name": "搜索", "visible": False, "x": 0, "y": 0, "width": 0, "height": 0}]}
+        v = verify.verify_write(before, {"type": "click", "ref": "@e2"}, after)
+        self.assertEqual(v["status"], "unknown")
+        self.assertIn("没有可观测元素", v["reasons"][0])
 
 
 class NonWriteAndVisualTest(unittest.TestCase):
