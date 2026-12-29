@@ -1,0 +1,14 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "web",
+  "source": "cdp",
+  "url": "https://sandbox.local/search",
+  "title": "沙盒搜索",
+  "focused_ref": "@e1",
+  "nodes": [
+    {"ref": "@e0", "role": "web_area", "name": "沙盒搜索", "x": 0, "y": 0, "width": 1280, "height": 800},
+    {"ref": "@e1", "role": "textbox", "tag": "input", "name": "搜索关键词", "value": "键盘", "x": 40, "y": 40, "width": 320, "height": 32, "parent": "@e0", "focused": true},
+    {"ref": "@e2", "role": "button", "tag": "button", "name": "搜索", "x": 370, "y": 40, "width": 80, "height": 32, "parent": "@e0"},
+    {"ref": "@e3", "role": "text", "tag": "p", "name": "输入关键词后回车或点击搜索", "x": 40, "y": 80, "width": 300, "height": 20, "parent": "@e0"}
+  ]
+}

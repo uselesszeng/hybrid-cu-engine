@@ -1,0 +1,17 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "desktop",
+  "source": "uia",
+  "title": "文档 - 文件资源管理器",
+  "app": "explorer",
+  "focused_ref": "@e4",
+  "nodes": [
+    {"ref": "@e0", "control_type": "Window", "name": "文档 - 文件资源管理器", "x": 100, "y": 80, "width": 1000, "height": 680, "enabled": true},
+    {"ref": "@e1", "control_type": "ToolBar", "name": "主工具栏", "x": 100, "y": 80, "width": 1000, "height": 48, "parent_ref": "@e0"},
+    {"ref": "@e2", "control_type": "ListItem", "name": "报告.docx", "value": "报告.docx", "x": 140, "y": 200, "width": 200, "height": 24, "parent_ref": "@e0", "patterns": ["SelectionItem", "Invoke"], "selected": true},
+    {"ref": "@e3", "control_type": "ListItem", "name": "发票_2026-11.pdf", "value": "发票_2026-11.pdf", "x": 140, "y": 228, "width": 200, "height": 24, "parent_ref": "@e0", "patterns": ["SelectionItem", "Invoke"]},
+    {"ref": "@e4", "control_type": "Button", "name": "重命名", "x": 160, "y": 90, "width": 80, "height": 28, "parent_ref": "@e1", "patterns": ["Invoke"], "focused": true},
+    {"ref": "@e5", "control_type": "Button", "name": "删除", "x": 250, "y": 90, "width": 80, "height": 28, "parent_ref": "@e1", "patterns": ["Invoke"]},
+    {"ref": "@e6", "control_type": "Button", "name": "复制", "x": 340, "y": 90, "width": 80, "height": 28, "parent_ref": "@e1", "patterns": ["Invoke"]}
+  ]
+}

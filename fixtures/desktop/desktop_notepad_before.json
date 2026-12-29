@@ -1,0 +1,20 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "desktop",
+  "source": "uia",
+  "title": "无标题 - 记事本",
+  "app": "notepad",
+  "focused_ref": "@e7",
+  "nodes": [
+    {"ref": "@e0", "control_type": "Window", "name": "无标题 - 记事本", "x": 200, "y": 120, "width": 800, "height": 600, "enabled": true},
+    {"ref": "@e1", "control_type": "MenuBar", "name": "应用程序", "x": 200, "y": 120, "width": 800, "height": 24, "parent_ref": "@e0"},
+    {"ref": "@e2", "control_type": "MenuItem", "name": "文件", "x": 204, "y": 124, "width": 48, "height": 20, "parent_ref": "@e1", "patterns": ["ExpandCollapse", "Invoke"]},
+    {"ref": "@e3", "control_type": "MenuItem", "name": "编辑", "x": 256, "y": 124, "width": 48, "height": 20, "parent_ref": "@e1", "patterns": ["ExpandCollapse", "Invoke"]},
+    {"ref": "@e4", "control_type": "MenuItem", "name": "格式", "x": 308, "y": 124, "width": 48, "height": 20, "parent_ref": "@e1", "patterns": ["ExpandCollapse", "Invoke"]},
+    {"ref": "@e5", "control_type": "MenuItem", "name": "查看", "x": 360, "y": 124, "width": 48, "height": 20, "parent_ref": "@e1", "patterns": ["ExpandCollapse", "Invoke"]},
+    {"ref": "@e6", "control_type": "MenuItem", "name": "帮助", "x": 412, "y": 124, "width": 48, "height": 20, "parent_ref": "@e1", "patterns": ["ExpandCollapse", "Invoke"]},
+    {"ref": "@e7", "control_type": "Edit", "name": "文本编辑器", "value": "hello", "x": 208, "y": 152, "width": 784, "height": 540, "parent_ref": "@e0", "patterns": ["Value", "Text"], "focused": true},
+    {"ref": "@e8", "control_type": "StatusBar", "name": "状态栏", "x": 200, "y": 696, "width": 800, "height": 24, "parent_ref": "@e0"},
+    {"ref": "@e9", "control_type": "Text", "name": "第 1 行，第 6 列", "x": 204, "y": 700, "width": 160, "height": 16, "parent_ref": "@e8"}
+  ]
+}

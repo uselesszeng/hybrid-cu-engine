@@ -1,0 +1,18 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "web",
+  "source": "cdp",
+  "url": "https://sandbox.local/kanban",
+  "title": "看板",
+  "focused_ref": "@e3",
+  "visual_targets": [
+    {"name": "卡片「写周报」", "x": 300, "y": 200, "width": 160, "height": 80},
+    {"name": "列「进行中」", "x": 520, "y": 120, "width": 200, "height": 500}
+  ],
+  "nodes": [
+    {"ref": "@e0", "role": "web_area", "name": "看板", "x": 0, "y": 0, "width": 1280, "height": 800},
+    {"ref": "@e1", "role": "toolbar", "tag": "div", "name": "看板工具栏", "x": 0, "y": 0, "width": 1280, "height": 40, "parent": "@e0"},
+    {"ref": "@e2", "role": "button", "tag": "button", "name": "添加卡片", "x": 16, "y": 8, "width": 96, "height": 24, "parent": "@e1"},
+    {"ref": "@e3", "role": "canvas", "tag": "canvas", "name": "看板画布", "x": 0, "y": 40, "width": 1280, "height": 760, "parent": "@e0", "interactive": true, "focused": true}
+  ]
+}

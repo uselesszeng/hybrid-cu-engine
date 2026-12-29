@@ -1,0 +1,19 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "desktop",
+  "source": "uia",
+  "title": "设置",
+  "app": "SystemSettings",
+  "focused_ref": "@e4",
+  "nodes": [
+    {"ref": "@e0", "control_type": "Window", "name": "设置", "x": 100, "y": 100, "width": 1000, "height": 700, "enabled": true},
+    {"ref": "@e1", "control_type": "Pane", "name": "系统", "x": 140, "y": 100, "width": 960, "height": 700, "parent_ref": "@e0", "enabled": true},
+    {"ref": "@e2", "control_type": "Pane", "name": "系统", "x": 140, "y": 100, "width": 960, "height": 700, "parent_ref": "@e1", "enabled": true},
+    {"ref": "@e3", "control_type": "Text", "name": "显示器", "x": 180, "y": 160, "width": 120, "height": 24, "parent_ref": "@e2"},
+    {"ref": "@e4", "control_type": "ToggleSwitch", "name": "夜间模式", "value": "On", "toggle_state": "On", "x": 180, "y": 200, "width": 120, "height": 32, "parent_ref": "@e2", "patterns": ["Toggle", "Invoke"], "focused": true},
+    {"ref": "@e5", "control_type": "Button", "name": "夜间模式设置", "x": 180, "y": 250, "width": 140, "height": 32, "parent_ref": "@e2", "patterns": ["Invoke"]},
+    {"ref": "@e6", "control_type": "Text", "name": "已滚动出视野的帮助文本", "x": 0, "y": 0, "width": 0, "height": 0, "parent_ref": "@e2", "offscreen": true},
+    {"ref": "@e7", "control_type": "Pane", "name": "", "x": 180, "y": 300, "width": 600, "height": 40, "parent_ref": "@e2"},
+    {"ref": "@e8", "control_type": "Hyperlink", "name": "了解夜间模式", "x": 180, "y": 308, "width": 120, "height": 24, "parent_ref": "@e7", "patterns": ["Invoke"]}
+  ]
+}

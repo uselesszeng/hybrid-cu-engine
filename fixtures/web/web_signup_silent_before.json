@@ -1,0 +1,15 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "web",
+  "source": "cdp",
+  "url": "https://sandbox.local/signup",
+  "title": "注册",
+  "focused_ref": "@e3",
+  "nodes": [
+    {"ref": "@e0", "role": "web_area", "name": "注册", "x": 0, "y": 0, "width": 1280, "height": 800},
+    {"ref": "@e1", "role": "form", "tag": "form", "name": "注册", "x": 440, "y": 120, "width": 400, "height": 320, "parent": "@e0"},
+    {"ref": "@e2", "role": "textbox", "tag": "input", "name": "邮箱", "value": "demo@example.test", "x": 460, "y": 160, "width": 360, "height": 32, "parent": "@e1"},
+    {"ref": "@e3", "role": "textbox", "tag": "input", "name": "密码", "value": "••••••", "x": 460, "y": 220, "width": 360, "height": 32, "parent": "@e1", "sensitive": true, "focused": true},
+    {"ref": "@e4", "role": "button", "tag": "button", "name": "注册", "x": 460, "y": 280, "width": 360, "height": 32, "parent": "@e1"}
+  ]
+}

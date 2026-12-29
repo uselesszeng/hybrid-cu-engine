@@ -13,3 +13,7 @@ Thumbs.db
 
 # 评测原始日志需脱敏后入库；本地临时产物不入库
 eval/tmp/
+
+# Python 字节码
+__pycache__/
+*.pyc

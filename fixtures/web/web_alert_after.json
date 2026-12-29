@@ -1,0 +1,15 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "web",
+  "source": "cdp",
+  "url": "https://sandbox.local/projects/7",
+  "title": "项目 7",
+  "focused_ref": "@e2",
+  "dialog": {"type": "alert", "message": "该项目含 3 个任务，删除后不可恢复。", "default_prompt": ""},
+  "nodes": [
+    {"ref": "@e0", "role": "web_area", "name": "项目 7", "x": 0, "y": 0, "width": 1280, "height": 800},
+    {"ref": "@e1", "role": "heading", "tag": "h1", "name": "项目 7：混合执行引擎", "x": 40, "y": 40, "width": 600, "height": 32, "parent": "@e0"},
+    {"ref": "@e2", "role": "button", "tag": "button", "name": "删除项目", "x": 40, "y": 120, "width": 96, "height": 32, "parent": "@e0"},
+    {"ref": "@e3", "role": "button", "tag": "button", "name": "归档项目", "x": 150, "y": 120, "width": 96, "height": 32, "parent": "@e0"}
+  ]
+}

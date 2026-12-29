@@ -1,0 +1,21 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "web",
+  "source": "cdp",
+  "url": "https://docs.sandbox.local/api",
+  "title": "API 参考",
+  "focused_ref": "@e1",
+  "tabs": ["https://docs.sandbox.local/intro", "https://docs.sandbox.local/api"],
+  "nodes": [
+    {"ref": "@e0", "role": "web_area", "name": "API 参考", "x": 0, "y": 0, "width": 1280, "height": 800},
+    {"ref": "@e1", "role": "main", "tag": "main", "name": "API 参考", "x": 0, "y": 0, "width": 1280, "height": 800, "parent": "@e0", "focused": true},
+    {"ref": "@e2", "role": "heading", "tag": "h1", "name": "API 参考", "x": 40, "y": 40, "width": 400, "height": 32, "parent": "@e1"},
+    {"ref": "@e3", "role": "table", "tag": "table", "name": "接口列表", "x": 40, "y": 100, "width": 900, "height": 200, "parent": "@e1"},
+    {"ref": "@e4", "role": "row", "tag": "tr", "name": "接口 snapshot", "x": 40, "y": 140, "width": 900, "height": 40, "parent": "@e3"},
+    {"ref": "@e5", "role": "cell", "tag": "td", "name": "snapshot", "x": 40, "y": 140, "width": 300, "height": 40, "parent": "@e4"},
+    {"ref": "@e6", "role": "cell", "tag": "td", "name": "返回当前页面的可交互元素列表", "x": 340, "y": 140, "width": 600, "height": 40, "parent": "@e4"},
+    {"ref": "@e7", "role": "row", "tag": "tr", "name": "接口 click", "x": 40, "y": 180, "width": 900, "height": 40, "parent": "@e3"},
+    {"ref": "@e8", "role": "cell", "tag": "td", "name": "click", "x": 40, "y": 180, "width": 300, "height": 40, "parent": "@e7"},
+    {"ref": "@e9", "role": "cell", "tag": "td", "name": "按 ref 或坐标点击，并返回核验结果", "x": 340, "y": 180, "width": 600, "height": 40, "parent": "@e7"}
+  ]
+}

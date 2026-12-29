@@ -1,0 +1,16 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "web",
+  "source": "cdp",
+  "url": "https://sandbox.local/projects",
+  "title": "项目列表",
+  "focused_ref": "@e2",
+  "nodes": [
+    {"ref": "@e0", "role": "web_area", "name": "项目列表", "x": 0, "y": 0, "width": 1280, "height": 800},
+    {"ref": "@e1", "role": "heading", "tag": "h1", "name": "项目列表", "x": 40, "y": 40, "width": 400, "height": 32, "parent": "@e0"},
+    {"ref": "@e2", "role": "button", "tag": "button", "name": "新建项目", "x": 40, "y": 120, "width": 96, "height": 32, "parent": "@e0"},
+    {"ref": "@e3", "role": "list", "tag": "ul", "name": "项目", "x": 40, "y": 180, "width": 800, "height": 200, "parent": "@e0"},
+    {"ref": "@e4", "role": "listitem", "tag": "li", "name": "项目 6：文档站改版", "x": 40, "y": 180, "width": 800, "height": 48, "parent": "@e3"},
+    {"ref": "@e5", "role": "link", "tag": "a", "name": "项目 6：文档站改版", "x": 56, "y": 192, "width": 300, "height": 24, "parent": "@e4"}
+  ]
+}

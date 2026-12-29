@@ -1,0 +1,18 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "web",
+  "source": "cdp",
+  "url": "https://docs.sandbox.local/intro",
+  "title": "入门介绍",
+  "focused_ref": "@e4",
+  "tabs": ["https://docs.sandbox.local/intro"],
+  "nodes": [
+    {"ref": "@e0", "role": "web_area", "name": "入门介绍", "x": 0, "y": 0, "width": 1280, "height": 800},
+    {"ref": "@e1", "role": "navigation", "tag": "nav", "name": "文档导航", "x": 0, "y": 0, "width": 1280, "height": 40, "parent": "@e0"},
+    {"ref": "@e2", "role": "link", "tag": "a", "name": "入门", "x": 16, "y": 8, "width": 48, "height": 24, "parent": "@e1"},
+    {"ref": "@e3", "role": "link", "tag": "a", "name": "示例", "x": 80, "y": 8, "width": 48, "height": 24, "parent": "@e1"},
+    {"ref": "@e4", "role": "link", "tag": "a", "name": "API 参考", "x": 144, "y": 8, "width": 72, "height": 24, "parent": "@e1", "target": "_blank", "focused": true},
+    {"ref": "@e5", "role": "heading", "tag": "h1", "name": "入门介绍", "x": 40, "y": 80, "width": 400, "height": 32, "parent": "@e0"},
+    {"ref": "@e6", "role": "text", "tag": "p", "name": "本页介绍沙盒文档站点的结构。API 参考在新标签页打开。", "x": 40, "y": 130, "width": 800, "height": 24, "parent": "@e0"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "web",
+  "source": "cdp",
+  "url": "https://sandbox.local/admin/users/1001/edit",
+  "title": "编辑用户 1001",
+  "focused_ref": "@e27",
+  "nodes": [
+    {"ref": "@e0", "role": "web_area", "name": "编辑用户 1001", "x": 0, "y": 0, "width": 1280, "height": 800},
+    {"ref": "@e1", "role": "navigation", "tag": "nav", "name": "主导航", "x": 0, "y": 0, "width": 1280, "height": 40, "parent": "@e0"},
+    {"ref": "@e2", "role": "link", "tag": "a", "name": "首页", "x": 16, "y": 8, "width": 48, "height": 24, "parent": "@e1"},
+    {"ref": "@e3", "role": "link", "tag": "a", "name": "用户", "x": 80, "y": 8, "width": 48, "height": 24, "parent": "@e1"},
+    {"ref": "@e4", "role": "button", "tag": "button", "name": "账户菜单", "x": 1180, "y": 8, "width": 80, "height": 24, "parent": "@e1", "expanded": false},
+    {"ref": "@e5", "role": "menu", "tag": "div", "name": "账户菜单", "x": 1180, "y": 40, "width": 160, "height": 80, "parent": "@e4", "visible": false},
+    {"ref": "@e6", "role": "menuitem", "tag": "div", "name": "退出登录", "x": 1180, "y": 40, "width": 160, "height": 32, "parent": "@e5", "visible": false},
+    {"ref": "@e7", "role": "main", "tag": "main", "name": "编辑用户 1001", "x": 0, "y": 40, "width": 1280, "height": 760, "parent": "@e0"},
+    {"ref": "@e26", "role": "form", "tag": "form", "name": "编辑用户", "x": 40, "y": 120, "width": 480, "height": 320, "parent": "@e7"},
+    {"ref": "@e27", "role": "textbox", "tag": "input", "name": "用户名", "value": "user_a", "x": 40, "y": 160, "width": 320, "height": 32, "parent": "@e26", "focused": true},
+    {"ref": "@e28", "role": "textbox", "tag": "input", "name": "邮箱", "value": "user_a@example.test", "x": 40, "y": 220, "width": 320, "height": 32, "parent": "@e26"},
+    {"ref": "@e29", "role": "button", "tag": "button", "name": "保存", "x": 40, "y": 280, "width": 80, "height": 32, "parent": "@e26"},
+    {"ref": "@e30", "role": "button", "tag": "button", "name": "取消", "x": 130, "y": 280, "width": 80, "height": 32, "parent": "@e26"}
+  ]
+}

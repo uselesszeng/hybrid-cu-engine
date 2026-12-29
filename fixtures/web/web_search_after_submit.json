@@ -1,0 +1,22 @@
+{
+  "schema": "hce.snapshot.v1",
+  "platform": "web",
+  "source": "cdp",
+  "url": "https://sandbox.local/results?q=%E9%94%AE%E7%9B%98",
+  "title": "键盘 - 搜索结果",
+  "focused_ref": "@e1",
+  "tabs": ["https://sandbox.local/results?q=%E9%94%AE%E7%9B%98"],
+  "nodes": [
+    {"ref": "@e0", "role": "web_area", "name": "键盘 - 搜索结果", "x": 0, "y": 0, "width": 1280, "height": 800},
+    {"ref": "@e1", "role": "searchbox", "tag": "input", "name": "搜索关键词", "value": "键盘", "x": 40, "y": 40, "width": 320, "height": 32, "parent": "@e0"},
+    {"ref": "@e2", "role": "button", "tag": "button", "name": "搜索", "x": 370, "y": 40, "width": 80, "height": 32, "parent": "@e0"},
+    {"ref": "@e4", "role": "heading", "tag": "h1", "name": "找到 3 条结果", "x": 40, "y": 100, "width": 300, "height": 28, "parent": "@e0"},
+    {"ref": "@e5", "role": "list", "tag": "ul", "name": "搜索结果", "x": 40, "y": 140, "width": 800, "height": 300, "parent": "@e0"},
+    {"ref": "@e6", "role": "listitem", "tag": "li", "name": "机械键盘选购指南", "x": 40, "y": 140, "width": 800, "height": 60, "parent": "@e5"},
+    {"ref": "@e7", "role": "link", "tag": "a", "name": "机械键盘选购指南", "x": 56, "y": 150, "width": 300, "height": 24, "parent": "@e6"},
+    {"ref": "@e8", "role": "listitem", "tag": "li", "name": "客制化键帽入门", "x": 40, "y": 200, "width": 800, "height": 60, "parent": "@e5"},
+    {"ref": "@e9", "role": "link", "tag": "a", "name": "客制化键帽入门", "x": 56, "y": 210, "width": 300, "height": 24, "parent": "@e8"},
+    {"ref": "@e10", "role": "listitem", "tag": "li", "name": "无线键盘延迟测试", "x": 40, "y": 260, "width": 800, "height": 60, "parent": "@e5"},
+    {"ref": "@e11", "role": "link", "tag": "a", "name": "无线键盘延迟测试", "x": 56, "y": 270, "width": 300, "height": 24, "parent": "@e10"}
+  ]
+}
