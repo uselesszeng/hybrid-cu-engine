@@ -18,3 +18,7 @@
 - 自动编号快照改按序列对齐核验，修复任意位置插入误判与嵌套 children 父链丢失（现象：自动编号快照 6 个可见元素在第 4 位插入可见按钮、或仅 2 个元素顶部插入，无效点击仍判 verified；真实 type / 开关切换伴随顶部插入时被判 false_success，驱动被重复调用 2 次并升级人工接管；来源不带 ref 且用嵌套 children 时父链丢失，隐藏父节点的菜单项以 actionable 进入 L0 视图、depth 全为 0；操作后元素全部被裁掉时判 verified；根因：ref_drift 的阈值与 len(common) < 3 只覆盖插入点靠近顶部且元素较多的情形，隐式检查在漂移检测之前按 ref 取操作后元素；_flatten 在赋 ref 之前就用 node.get("ref") 作为子节点父引用；verify_write 未检查操作后视图是否为空；引入来源：commit c555bf7（第二轮修复）与 commit 42486ff（最小可跑版本））
 - 判分器对缺失文件与非法字段给出明确提示，同步文档与实现（现象：判分器对显式指定的缺失任务集路径静默返回空、对缺 task_id 的结果记录抛裸异常；baselines / fixtures / tasks / engine 的 README 与实现不一致（接管描述、canvas 配对动作、expect 键枚举、已知限制缺失）；根因：load_tasks 对显式路径不区分「默认路径不存在」与「指定路径不存在」；judge_results 未校验输入形状；实现修改后文档未同步；引入来源：commit b6a1153（判分器与基线回放））
 - 修复自动 ref 漂移误判、takeover 送驱动、滚动误判假成功、预期已满足误判与密码明文（现象：无 ref 快照插入隐藏节点后编号整体漂移，无效点击被判 verified；takeover 动作被送给驱动；仅滚动被判假成功并升级人工接管；预期在操作前已成立仍判 verified；密码框明文进入 L0 视图；父容器无几何信息连带裁掉可见子节点；某步 unknown 后仍继续执行写操作；根因：_assign_refs 在裁剪前编号且核验无漂移检测；execute_action 未识别 takeover 类型；scroll 列入 WRITE_ACTIONS；显式预期只检查操作后快照；normalize 未识别 type=password / IsPassword；可见性把「无几何信息」等同于「面积为 0」；run_actions 对 unknown 无停止策略；引入来源：commit 42486ff（最小可跑版本））
+
+### Internal
+
+- 修正 README 镜像链接并回填审查轮次哈希

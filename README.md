@@ -7,7 +7,7 @@
 - 出题方：Simplex AI（开源个人智能体 [Linger](https://github.com/simplexai-labs/linger)）
 - Mentor：张博、宾俊文
 - 阶段：开题（2027-01）｜许可证：Apache-2.0
-- 仓库：[CNB](https://cnb.cool/TJ-coding/hybrid-cu-engine)（开发主仓）｜GitHub 待建｜魔搭社区 待建
+- 仓库：[CNB](https://cnb.cool/TJ-coding/hybrid-cu-engine)（开发主仓）｜[GitHub 镜像](https://github.com/uselesszeng/hybrid-cu-engine)｜魔搭社区 待建
 
 ## 为什么做这件事
 
@@ -149,4 +149,4 @@ Apache-2.0，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 - 参赛进展：[docs/progress.md](docs/progress.md)
 - GitHub 镜像：https://github.com/uselesszeng/hybrid-cu-engine （CNB → GitHub 单向同步）
-- 备选课题 5.1 仓库：https://github.com/uselesszeng/event-driven-personal-agent
+- 备选课题 5.1：CNB 主仓 https://cnb.cool/TJ-coding/event-driven-personal-agent ；GitHub 镜像 https://github.com/uselesszeng/event-driven-personal-agent
