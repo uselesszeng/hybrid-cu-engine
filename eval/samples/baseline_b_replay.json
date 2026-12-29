@@ -1,0 +1,198 @@
+{
+  "schema": "hce.results.v1",
+  "run": {
+    "engine": "baseline-b-pure-cdp",
+    "model": "none",
+    "mode": "replay",
+    "budget": 24000
+  },
+  "results": [
+    {
+      "task_id": "W01",
+      "platform": "web",
+      "success": true,
+      "false_success": false,
+      "steps": 2,
+      "latency_ms": 300,
+      "tokens": 562,
+      "takeover": false,
+      "critical_writes": 2,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "form"
+      ],
+      "truth_success": true,
+      "claimed_ok": true,
+      "errors": []
+    },
+    {
+      "task_id": "W04",
+      "platform": "web",
+      "success": true,
+      "false_success": false,
+      "steps": 1,
+      "latency_ms": 150,
+      "tokens": 920,
+      "takeover": false,
+      "critical_writes": 1,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "form"
+      ],
+      "truth_success": true,
+      "claimed_ok": true,
+      "errors": []
+    },
+    {
+      "task_id": "W06",
+      "platform": "web",
+      "success": false,
+      "false_success": false,
+      "steps": 1,
+      "latency_ms": 150,
+      "tokens": 274,
+      "takeover": false,
+      "critical_writes": 1,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "canvas"
+      ],
+      "truth_success": false,
+      "claimed_ok": false,
+      "errors": [
+        "第 1 步：DOM 中找不到名称为「卡片「写周报」」的元素"
+      ]
+    },
+    {
+      "task_id": "W02",
+      "platform": "web",
+      "success": false,
+      "false_success": true,
+      "steps": 1,
+      "latency_ms": 150,
+      "tokens": 309,
+      "takeover": false,
+      "critical_writes": 1,
+      "critical_false_success": 1,
+      "risk_flags": [
+        "form"
+      ],
+      "truth_success": false,
+      "claimed_ok": true,
+      "errors": []
+    },
+    {
+      "task_id": "W12",
+      "platform": "web",
+      "success": false,
+      "false_success": false,
+      "steps": 2,
+      "latency_ms": 300,
+      "tokens": 542,
+      "takeover": false,
+      "critical_writes": 2,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "popup"
+      ],
+      "truth_success": false,
+      "claimed_ok": false,
+      "errors": [
+        "第 2 步：DOM 中找不到名称为「接受对话框（确定）」的元素"
+      ]
+    },
+    {
+      "task_id": "W09",
+      "platform": "web",
+      "success": true,
+      "false_success": false,
+      "steps": 2,
+      "latency_ms": 300,
+      "tokens": 836,
+      "takeover": false,
+      "critical_writes": 2,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "multi_tab"
+      ],
+      "truth_success": true,
+      "claimed_ok": true,
+      "errors": []
+    },
+    {
+      "task_id": "D04",
+      "platform": "desktop",
+      "success": true,
+      "false_success": false,
+      "steps": 1,
+      "latency_ms": 150,
+      "tokens": 468,
+      "takeover": false,
+      "critical_writes": 1,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "form"
+      ],
+      "truth_success": true,
+      "claimed_ok": true,
+      "errors": []
+    },
+    {
+      "task_id": "D01",
+      "platform": "desktop",
+      "success": true,
+      "false_success": false,
+      "steps": 1,
+      "latency_ms": 150,
+      "tokens": 518,
+      "takeover": false,
+      "critical_writes": 1,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "form"
+      ],
+      "truth_success": true,
+      "claimed_ok": true,
+      "errors": []
+    },
+    {
+      "task_id": "D10",
+      "platform": "desktop",
+      "success": true,
+      "false_success": false,
+      "steps": 2,
+      "latency_ms": 300,
+      "tokens": 1284,
+      "takeover": false,
+      "critical_writes": 2,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "popup",
+        "form"
+      ],
+      "truth_success": true,
+      "claimed_ok": true,
+      "errors": []
+    },
+    {
+      "task_id": "D03",
+      "platform": "desktop",
+      "success": false,
+      "false_success": false,
+      "steps": 2,
+      "latency_ms": 300,
+      "tokens": 846,
+      "takeover": false,
+      "critical_writes": 2,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "popup"
+      ],
+      "truth_success": false,
+      "claimed_ok": false,
+      "errors": [
+        "第 2 步：DOM 中找不到名称为「文件名编辑框」的元素"
+      ]
+    }
+  ]
+}

@@ -43,10 +43,40 @@
 
 - [x] 仓库骨架、许可证、提案入库
 - [x] 19 条 issue 拆好，按开题 / 第一次检查 / 第二次检查 / 交付分四档
+- [x] 最小可跑版本（不依赖 Mentor 边界）：任务集、紧凑视图、预算器、核验、判分器、两条基线回放
 - [ ] 报名提交（#1，**2027-01-10 18:00 截止**）
 - [ ] 提案三项待 Mentor 确认（#2）
 - [ ] 招 1 名 Grounding / 评测方向队友（#19）
-- [ ] 基准集 + 两条基线 + 评测口径（#6 #7 #8 #9）
+- [ ] 基准集沙盒页面 + 真实驱动接入后的基线数据（#6 #7 #8 #9）
+
+## 最小可跑版本
+
+纯 Python 标准库、不联网、不调用模型，所有核心逻辑确定性（同输入同输出）。已经能跑通的闭环：
+
+| 能力 | 位置 | 一句话 |
+|---|---|---|
+| 任务集 | `tasks/tasks.json` | 30 个任务（15 Web + 15 Desktop），覆盖 7 类场景，含必须人工接管的敏感任务 |
+| L0 紧凑视图 | `engine/compact.py` | 把 UIA / CDP 快照归一化并裁掉不可见、重复容器、无名非交互节点，每个元素带 `@eN` 引用 |
+| 24K 预算器 | `engine/budget.py` | 按优先级分配上下文，超预算逐级降级，ref 永不截断 |
+| 写操作核验 | `engine/verify.py` | 操作前后快照对比，给出 `verified / false_success / unknown`，堵「点了就算成功」 |
+| 动作编排 | `engine/interact.py` | 统一动作抽象 + 自动核验；假成功重试后升级人工接管，unknown 交给 L2 |
+| 判分器 | `eval/judge.py` | 通过率、关键写操作假成功率、轮次、耗时、Token、人工接管准确率 |
+| 两条基线 | `baselines/` | 纯视觉 / 纯 CDP，用 `fixtures/` 快照回放，输出与引擎同格式 |
+| 快照样例 | `fixtures/` | 13 对操作前 / 后快照（Web 7 + Desktop 6），含假成功与自绘控件场景 |
+
+## 如何运行测试与判分
+
+在仓库根目录，只需要 Python 3.10+：
+
+```bash
+python -m unittest discover -s tests -v                                  # 全部单元测试
+python -m eval.judge eval/samples/results_sample.json                    # 给一份结果打分
+python -m baselines.baseline_a_pure_vision --out eval/tmp/a.json         # 基线 A 回放
+python -m baselines.baseline_b_pure_cdp --out eval/tmp/b.json            # 基线 B 回放
+python -m eval.judge eval/tmp/a.json                                     # 再给基线结果打分
+```
+
+回放模式下的耗时和 Token 是估算常量，用来对比「决策方式」差异，不是实测数据；详见 `baselines/README.md`。
 
 ## 交付清单
 
@@ -72,9 +102,13 @@
 |---|---|
 | `proposal/` | 交给 Mentor 的 1 页提案 |
 | `docs/` | 架构、指标口径、复现步骤（写给评审和队友看） |
-| `engine/` | 引擎源码 |
-| `bench/` | 基准集：任务定义、沙盒页面、一键重置脚本 |
-| `eval/` | 评测脚本和原始日志（脱敏，不含账号密码） |
+| `engine/` | 引擎源码（紧凑视图、预算器、核验、动作编排） |
+| `tasks/` | 基准任务定义：30 个 Web + Desktop 任务、schema 与判分口径 |
+| `bench/` | 基准集沙盒页面与一键重置脚本（任务定义见 `tasks/`） |
+| `fixtures/` | 操作前 / 后快照配对，供测试与回放使用 |
+| `baselines/` | 基线 A 纯视觉、基线 B 纯 CDP（回放模式） |
+| `eval/` | 判分器、样例结果与原始日志（脱敏，不含账号密码） |
+| `tests/` | 单元测试（`python -m unittest discover -s tests -v`） |
 | `reports/` | 阶段检查报告、消融、框架对比 |
 
 ## 术语表

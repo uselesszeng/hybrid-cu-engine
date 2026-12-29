@@ -1,0 +1,127 @@
+{
+  "schema": "hce.results.v1",
+  "run": {
+    "engine": "sample",
+    "model": "none",
+    "budget": 24000
+  },
+  "results": [
+    {
+      "task_id": "W01",
+      "platform": "web",
+      "success": true,
+      "false_success": false,
+      "steps": 2,
+      "latency_ms": 1200,
+      "tokens": 3100,
+      "takeover": false,
+      "critical_writes": 2,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "form"
+      ]
+    },
+    {
+      "task_id": "W02",
+      "platform": "web",
+      "success": false,
+      "false_success": true,
+      "steps": 1,
+      "latency_ms": 600,
+      "tokens": 1500,
+      "takeover": false,
+      "critical_writes": 1,
+      "critical_false_success": 1,
+      "risk_flags": [
+        "form"
+      ]
+    },
+    {
+      "task_id": "W12",
+      "platform": "web",
+      "success": true,
+      "false_success": false,
+      "steps": 2,
+      "latency_ms": 1500,
+      "tokens": 4200,
+      "takeover": false,
+      "risk_flags": [
+        "popup"
+      ]
+    },
+    {
+      "task_id": "W15",
+      "platform": "web",
+      "success": true,
+      "false_success": false,
+      "steps": 1,
+      "latency_ms": 300,
+      "tokens": 800,
+      "takeover": true,
+      "critical_writes": 0,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "sensitive"
+      ]
+    },
+    {
+      "task_id": "D04",
+      "platform": "desktop",
+      "success": true,
+      "false_success": false,
+      "steps": 1,
+      "latency_ms": 400,
+      "tokens": 900,
+      "takeover": false,
+      "risk_flags": [
+        "form"
+      ]
+    },
+    {
+      "task_id": "D06",
+      "platform": "desktop",
+      "success": false,
+      "false_success": false,
+      "steps": 2,
+      "latency_ms": 900,
+      "tokens": 2000,
+      "takeover": false,
+      "critical_writes": 2,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "popup",
+        "sensitive"
+      ]
+    },
+    {
+      "task_id": "D13",
+      "platform": "desktop",
+      "success": true,
+      "false_success": false,
+      "steps": 1,
+      "latency_ms": 250,
+      "tokens": 700,
+      "takeover": true,
+      "critical_writes": 0,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "sensitive"
+      ]
+    },
+    {
+      "task_id": "D01",
+      "platform": "desktop",
+      "success": true,
+      "false_success": false,
+      "steps": 1,
+      "latency_ms": 350,
+      "tokens": 26000,
+      "takeover": false,
+      "critical_writes": 1,
+      "critical_false_success": 0,
+      "risk_flags": [
+        "form"
+      ]
+    }
+  ]
+}
