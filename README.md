@@ -2,11 +2,13 @@
 
 **魔搭 AI 公开赛 2027 · 课题 5.2：高速高精度桌面与浏览器混合执行引擎**
 
+> 本仓库是面向课题 5.2 的预研项目（已报名，等待初筛），当前处于预研阶段，所有内容为个人预研成果。
+
 一句话：让 AI 助手操作电脑和浏览器时，**先看控件清单，而不是每步截整屏**；只有清单不够用时，才去看需要的那一小块画面。
 
 - 出题方：Simplex AI（开源个人智能体 [Linger](https://github.com/simplexai-labs/linger)）
 - Mentor：张博、宾俊文
-- 阶段：开题（2027-01）｜许可证：Apache-2.0
+- 阶段：预研（等待初筛）｜许可证：Apache-2.0
 - 仓库：[CNB](https://cnb.cool/TJ-coding/hybrid-cu-engine)（开发主仓）｜[GitHub 镜像](https://github.com/uselesszeng/hybrid-cu-engine)｜魔搭社区 待建
 
 ## 为什么做这件事
@@ -42,9 +44,9 @@
 ## 现在到哪一步
 
 - [x] 仓库骨架、许可证、提案入库
-- [x] 19 条 issue 拆好，按开题 / 第一次检查 / 第二次检查 / 交付分四档
+- [x] 19 条 issue 拆好，按预研 / 第一次检查 / 第二次检查 / 交付分四档
 - [x] 最小可跑版本（不依赖 Mentor 边界）：任务集、紧凑视图、预算器、核验、判分器、两条基线回放
-- [ ] 报名提交（#1，**2027-01-10 18:00 截止**）
+- [x] 报名提交（#1，2026-12-25 已提交，主选 5.2、备选 5.1；等待初筛）
 - [ ] 提案三项待 Mentor 确认（#2）
 - [ ] 招 1 名 Grounding / 评测方向队友（#19）
 - [ ] 基准集沙盒页面 + 真实驱动接入后的基线数据（#6 #7 #8 #9）
@@ -130,7 +132,7 @@ python -m eval.judge eval/tmp/a.json                                     # 再�
 
 | 阶段 | 时间 | Tag |
 |---|---|---|
-| 开题 | 2027-01 | `v0.1-proposal`（#5） |
+| 预研（等待初筛） | 2027-01 | `v0.1-proposal`（#5） |
 | 第一次阶段检查 | 2027-02 上旬 | `v0.2-phase1` |
 | 第二次阶段检查 | 2027-02 下旬 | `v0.3-phase2` |
 | 统一交付 | 2027-03 上旬 | `v1.0-submit` |
@@ -147,6 +149,6 @@ Apache-2.0，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 ## 进展与镜像
 
-- 参赛进展：[docs/progress.md](docs/progress.md)
+- 项目进展：[docs/progress.md](docs/progress.md)
 - GitHub 镜像：https://github.com/uselesszeng/hybrid-cu-engine （CNB → GitHub 单向同步）
-- 备选课题 5.1：CNB 主仓 https://cnb.cool/TJ-coding/event-driven-personal-agent ；GitHub 镜像 https://github.com/uselesszeng/event-driven-personal-agent
+- 备选课题 5.1 预研仓库（主选 5.2，均已报名、等待初筛）：CNB 主仓 https://cnb.cool/TJ-coding/event-driven-personal-agent ；GitHub 镜像 https://github.com/uselesszeng/event-driven-personal-agent

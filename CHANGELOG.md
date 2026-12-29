@@ -21,5 +21,6 @@
 
 ### Internal
 
+- README 与进展文档口径修正为课题 5.2 预研项目（已报名，等待初筛）
 - rebase reword 补齐 fix 提交四段（推送前改写 cc4dca9 / bafba0b 两条 fix 提交的 commit message，代码树不变）
 - 修正 README 镜像链接并回填审查轮次哈希
