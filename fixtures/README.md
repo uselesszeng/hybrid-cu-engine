@@ -11,7 +11,7 @@
 | `web_search_type` | W01 | web / cdp | type | applied | verified（值包含输入） |
 | `web_search_submit` | W01 | web / cdp | click | applied | verified（url / 标题 / 标签页变化） |
 | `web_deep_dom_edit` | W04 | web / cdp | click | applied | verified（url 变化、新增表单） |
-| `web_canvas_drag` | W06 | web / cdp | drag | applied（仅视觉可见） | **unknown**（自绘控件，需 L2） |
+| `web_canvas_drag` | W06 | web / cdp | click（坐标） | applied（仅视觉可见） | **unknown**（自绘控件，需 L2） |
 | `web_signup_silent` | W02 | web / cdp | click | **no_effect** | **false_success** |
 | `web_delete_alert` | W12 | web / cdp | click | blocked（出现 alert） | verified（对话框可观测） |
 | `web_alert_accept` | W12 | web / cdp | press | applied | verified（显式预期） |

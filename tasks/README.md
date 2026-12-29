@@ -54,8 +54,9 @@
 | `x` `y` `to` | 否 | 画布类任务的坐标 / 拖拽终点（像素，1280×800 基准） |
 
 `expect` 支持的键：`url_contains` `url_equals` `title_contains` `focus_ref` `focus_name` `value`
-`value_contains` `checked` `expanded` `selected` `enabled` `element_gone` `element_present`
-`new_window` `dialog` `tab_count` `min_new_elements`。`visual: true` 表示只能靠局部视觉确认。
+`value_contains` `checked` `expanded` `selected` `pressed` `enabled` `element_gone` `element_present`
+`new_window` `dialog` `tab_count` `min_new_elements`（与 `engine/verify.py` 的 `_WRITE_EXPECT_KEYS` 一致）。
+另有 `visual: true`：表示该步只能靠局部视觉确认，结构化核验直接给 `unknown`（交 L2），不算假成功。
 
 ### 占位符
 

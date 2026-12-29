@@ -65,16 +65,27 @@ def _ratio(num: float, den: float) -> float | None:
 
 
 def load_tasks(path: str | None = None) -> dict[str, dict[str, Any]]:
-    """读取任务集并以 task_id 建索引；读不到时返回空字典（接管准确率退化为 null）。"""
+    """读取任务集并以 task_id 建索引。
+
+    未指定路径且默认路径不存在 → 返回空字典（接管准确率退化为 null）；
+    显式指定的路径不存在 / 不是合法任务集 → 抛出带说明的异常，不静默吞掉。
+    """
     p = path or DEFAULT_TASKS_PATH
     if not os.path.exists(p):
+        if path:
+            raise FileNotFoundError(f"任务集文件不存在：{p}")
         return {}
     with open(p, encoding="utf-8") as f:
         data = json.load(f)
-    return {t["id"]: t for t in data.get("tasks", [])}
+    tasks = data.get("tasks") if isinstance(data, dict) else None
+    if not isinstance(tasks, list):
+        raise ValueError(f"任务集格式不正确（缺少 tasks 列表）：{p}")
+    return {t["id"]: t for t in tasks if isinstance(t, dict) and "id" in t}
 
 
 def _normalize(r: dict[str, Any], tasks: dict[str, dict[str, Any]], budget: int) -> dict[str, Any]:
+    if not isinstance(r, dict) or not r.get("task_id"):
+        raise ValueError(f"结果记录缺少 task_id 或不是对象：{r!r}")
     task = tasks.get(r.get("task_id"))
     steps = int(r.get("steps") or 0)
     fs = bool(r.get("false_success"))
@@ -107,6 +118,8 @@ def _normalize(r: dict[str, Any], tasks: dict[str, dict[str, Any]], budget: int)
 def judge_results(results: dict[str, Any], tasks: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     """对一份运行结果打分。纯函数，同输入同输出。"""
     tasks = tasks if tasks is not None else load_tasks()
+    if not isinstance(results, dict) or not isinstance(results.get("results"), list):
+        raise ValueError("运行结果必须是 {\"results\": [...]} 形式的对象（hce.results.v1）")
     run = (results or {}).get("run") or {}
     budget = int(run.get("budget") or DEFAULT_BUDGET)
     rows = [_normalize(r, tasks, budget) for r in (results or {}).get("results") or []]
@@ -174,9 +187,15 @@ def main(argv: list[str] | None = None) -> int:
     if not args.results:
         ap.print_help()
         return 2
-    with open(args.results, encoding="utf-8") as f:
-        results = json.load(f)
-    score = judge_results(results, load_tasks(args.tasks))
+    try:
+        if not os.path.exists(args.results):
+            raise FileNotFoundError(f"运行结果文件不存在：{args.results}")
+        with open(args.results, encoding="utf-8") as f:
+            results = json.load(f)
+        score = judge_results(results, load_tasks(args.tasks))
+    except (FileNotFoundError, ValueError, KeyError, json.JSONDecodeError) as e:
+        print(f"判分失败：{e}", file=sys.stderr)
+        return 2
     print(format_summary(score))
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

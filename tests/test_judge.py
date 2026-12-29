@@ -89,5 +89,40 @@ class JudgeSampleTest(unittest.TestCase):
                 self.assertEqual(judge.main([]), 2)
 
 
+    def test_cli_rejects_bad_inputs_clearly(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "results.json")
+            with open(src, "w", encoding="utf-8") as f:
+                json.dump({"results": [{"platform": "web"}]}, f)      # 缺 task_id
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                rc = judge.main([src, "--tasks", os.path.join(d, "missing.json")])
+            self.assertEqual(rc, 2)
+            self.assertIn("任务集文件不存在", buf.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(buf):
+                rc = judge.main([src])
+            self.assertEqual(rc, 2)
+            self.assertIn("缺少 task_id", buf.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(buf):
+                self.assertEqual(judge.main([os.path.join(d, "nope.json")]), 2)
+            self.assertIn("运行结果文件不存在", buf.getvalue())
+            bad = os.path.join(d, "bad.json")
+            with open(bad, "w", encoding="utf-8") as f:
+                f.write("{not json")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(buf):
+                self.assertEqual(judge.main([bad]), 2)
+
+    def test_judge_results_rejects_wrong_shape(self):
+        with self.assertRaises(ValueError):
+            judge.judge_results({"nope": 1})
+        with self.assertRaises(ValueError):
+            judge.judge_results({"results": [{"success": True}]})
+        bad_tasks = os.path.join(tempfile.gettempdir(), "hce_bad_tasks.json")
+        with open(bad_tasks, "w", encoding="utf-8") as f:
+            json.dump({"foo": []}, f)
+        with self.assertRaises(ValueError):
+            judge.load_tasks(bad_tasks)
+
+
 if __name__ == "__main__":
     unittest.main()
