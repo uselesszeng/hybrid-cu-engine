@@ -71,6 +71,15 @@ class TasksTest(unittest.TestCase):
         self.assertIsNone(PHONE_RE.search(text))
         self.assertIsNone(IDCARD_RE.search(text))
 
+    def test_expect_keys_supported_by_verify(self):
+        from engine import verify
+        allowed = verify._WRITE_EXPECT_KEYS | {"visual"}
+        for t in self.tasks:
+            for s in t["steps"]:
+                for k in (s.get("expect") or {}):
+                    self.assertIn(k, allowed, f"{t['id']} 用了 verify 不支持的 expect 键 {k}")
+        self.assertIn("pressed", allowed)
+
     def test_fixture_task_ids_exist(self):
         ids = {t["id"] for t in self.tasks}
         for p in helpers.fixture_pairs():

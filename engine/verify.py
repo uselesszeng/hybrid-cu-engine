@@ -8,13 +8,23 @@
 
 判定顺序（确定性）：
 
-1. 健全性：后快照为空 / 平台不一致 / 目标在前快照找不到 → unknown
-2. 显式预期（``action["expect"]``）：逐项检查，任一失败 → false_success；全部通过 → verified
-3. 动作隐式检查：type → 值变化；select → 选中值；click → 按角色（开关 / 复选 / 链接 / 按钮…）
-4. 兜底：比较前后快照的语义指纹（ref / 角色 / 名称 / 值 / 状态 / 矩形 / URL / 标题 / 对话框 / 标签页）
+1. 健全性：后快照为空 / 平台不一致 / 目标在前快照找不到 → unknown；非写操作（scroll / hover / read）→ unknown（无需核验）
+2. ``expect.visual = true`` → 直接 unknown（需 L2 局部视觉）
+3. 显式预期（``action["expect"]``）：逐项检查，任一失败 → false_success；全部通过 → verified；
+   但若**每项预期在操作前快照上也成立且快照无任何变化** → unknown（``already_satisfied = true``），
+   防止「重复点击已打开的页面」被当成生效
+4. 动作隐式检查：type → 值变化；select → 选中值；click → 按角色（开关 / 复选 / 链接 / 按钮…）
+5. 兜底：比较前后快照的语义指纹（ref / 角色 / 名称 / 值 / 状态 / 矩形 / URL / 标题 / 对话框 / 标签页）
+   - 有变化且判定为「ref 整体漂移」（多数共同 ref 的角色 / 名称同时变化、增删很少）→ unknown
    - 有变化 → verified（原因写明变化项）
    - 无变化且目标是自绘控件 → unknown
    - 无变化 → false_success
+
+仅焦点变化、仅坐标变化不算生效证据。
+
+已知限制（H1）：来源快照**不带 ref** 时，紧凑视图按裁剪后的文档顺序自动编号；无关的隐藏节点插入
+不再引起编号漂移，但**可见**节点的插入仍可能让编号整体偏移，此时依赖上面的漂移检测降级为 unknown，
+而不是给出 verified。根本解法是驱动层提供稳定 ref（CDP backendNodeId / UIA RuntimeId）。
 
 元素匹配：优先同 ref；ref 不在后快照时按「角色 + 名称」唯一匹配。
 """
@@ -29,12 +39,14 @@ VERIFIED = "verified"
 FALSE_SUCCESS = "false_success"
 UNKNOWN = "unknown"
 
-WRITE_ACTIONS = {"click", "type", "select", "press", "check", "set_value", "drag", "scroll"}
+# 会改变状态、需要核验的动作；scroll / hover / read 按「非写操作」处理，不核验、不触发重试与接管
+WRITE_ACTIONS = {"click", "type", "select", "press", "check", "set_value", "drag"}
 
+# 显式预期支持的键；visual: true 表示只能靠 L2 局部视觉确认，核验器直接给 unknown
 _WRITE_EXPECT_KEYS = {"url_contains", "url_equals", "title_contains", "focus_ref", "focus_name",
-                      "value", "value_contains", "checked", "expanded", "selected", "enabled",
+                      "value", "value_contains", "checked", "expanded", "selected", "pressed", "enabled",
                       "element_gone", "element_present", "new_window", "dialog", "tab_count",
-                      "min_new_elements"}
+                      "min_new_elements", "visual"}
 
 
 class Verdict(dict):
@@ -82,8 +94,6 @@ def fingerprint(snapshot: dict[str, Any]) -> dict[str, Any]:
     view = _compact.compact(snapshot)
     els: dict[str, tuple] = {}
     for e in view["elements"]:
-        if e.get("volatile"):
-            continue
         els[e["ref"]] = (e["role"], e["name"], e["value"], tuple(e["states"]), e["enabled"],
                          e["x"], e["y"], e["w"], e["h"])
     fp: dict[str, Any] = {"elements": els}
@@ -127,6 +137,26 @@ def diff_fingerprints(before: dict[str, Any], after: dict[str, Any]) -> list[str
     return changes
 
 
+def _explicit_refs(snapshot: dict[str, Any]) -> bool:
+    """快照是否自带 ref。自动编号的快照才可能出现 ref 漂移，才需要漂移检测。"""
+    return _compact._input_has_refs(snapshot.get("nodes") or [])
+
+
+def ref_drift(before: dict[str, Any], after: dict[str, Any]) -> bool:
+    """检测「ref 整体漂移」：多数共同 ref 的角色 / 名称同时改变，而新增 / 消失的元素很少。
+
+    只对自动编号（来源不带 ref）的快照有意义：插入一个可见节点会让所有编号整体 +1，
+    按 ref 对比得到的「变化」不是生效证据，调用方应降级为 unknown。
+    """
+    be, ae = before["elements"], after["elements"]
+    common = set(be) & set(ae)
+    if len(common) < 3:
+        return False
+    changed = sum(1 for r in common if be[r][0] != ae[r][0] or be[r][1] != ae[r][1])
+    churn = len(set(ae) - common) + len(set(be) - common)
+    return changed >= 3 and changed * 10 >= len(common) * 6 and churn <= max(1, len(common) // 5)
+
+
 # ---------------------------------------------------------------------------
 # 显式预期
 # ---------------------------------------------------------------------------
@@ -168,7 +198,7 @@ def _check_expect(exp: dict[str, Any], before: dict[str, Any], action: dict[str,
                 add("value", v == str(exp["value"]), f"value={v!r}")
             if "value_contains" in exp:
                 add("value_contains", str(exp["value_contains"]) in v, f"value={v!r}")
-    for st in ("checked", "expanded", "selected", "enabled"):
+    for st in ("checked", "expanded", "selected", "pressed", "enabled"):
         if st in exp:
             if target_after is None:
                 add(st, False, "目标元素在操作后快照中不存在")
@@ -223,6 +253,8 @@ def _implicit_checks(action: dict[str, Any], target: dict[str, Any] | None,
             return UNKNOWN, ["输入目标在操作后快照中消失，无法确认输入是否生效"]
         text = str(action.get("text") or "")
         before_v, after_v = str(target.get("value") or ""), str(el.get("value") or "")
+        if target.get("sensitive") and before_v:
+            return UNKNOWN, ["目标是密码 / 敏感输入框且已有内容，值已遮蔽，无法从结构化快照确认输入"]
         if text and text in after_v and after_v != before_v:
             return VERIFIED, [f"{target['ref']} 值已包含输入文本"]
         if text and text in after_v and after_v == before_v:
@@ -286,11 +318,18 @@ def verify_write(before: dict[str, Any], action: dict[str, Any], after: dict[str
     if _compact.compact(before).get("platform") != _compact.compact(after).get("platform"):
         return _err(UNKNOWN, "前后快照平台不一致")
     target = find_element(before, action.get("ref") or action.get("target"))
-    if target is None and kind not in {"press", "drag", "scroll"} and action.get("ref"):
+    if target is None and kind not in {"press", "drag"} and action.get("ref"):
         return _err(UNKNOWN, f"目标 {action.get('ref')} 在操作前快照中不存在")
 
-    # 1) 显式预期
     exp = action.get("expect") or {}
+    fb, fa = fingerprint(before), fingerprint(after)
+    changes = diff_fingerprints(fb, fa)
+
+    # 0) 只能靠视觉确认的预期：结构化核验不负责证明，直接交 L2
+    if exp.get("visual") is True:
+        return _err(UNKNOWN, "预期只能靠局部视觉确认（expect.visual），需 L2")
+
+    # 1) 显式预期
     known = {k: v for k, v in exp.items() if k in _WRITE_EXPECT_KEYS}
     if known:
         checks = _check_expect(known, before, action, after)
@@ -298,19 +337,25 @@ def verify_write(before: dict[str, Any], action: dict[str, Any], after: dict[str
         if failed:
             return _err(FALSE_SUCCESS, "显式预期未满足: " + "; ".join(
                 f"{c['check']}({c['detail']})" for c in failed), checks)
+        # 预期在操作前就已成立、且快照没有任何变化 → 没有生效证据（典型：重复点击已打开的页面）
+        before_checks = _check_expect(known, before, action, before)
+        if not changes and all(c["ok"] for c in before_checks):
+            v = _err(UNKNOWN, "预期在操作前已满足，且操作后无任何可观测变化，无生效证据", checks)
+            v["already_satisfied"] = True
+            return v
         return Verdict(status=VERIFIED, reasons=["显式预期全部满足: " + ", ".join(
             c["check"] for c in checks)], checks=checks)
 
     # 2) 隐式规则
-    fb, fa = fingerprint(before), fingerprint(after)
-    changes = diff_fingerprints(fb, fa)
     implicit, reasons = _implicit_checks(action, target, after, changes)
     if implicit is not None:
         return Verdict(status=implicit, reasons=reasons, checks=[{"check": "implicit", "ok": implicit == VERIFIED,
                                                                    "detail": "; ".join(reasons)}])
 
-    # 3) 兜底：变化检测
+    # 3) 兜底：变化检测（自动编号的快照先排除 ref 整体漂移造成的假变化）
     if changes:
+        if not _explicit_refs(before) and ref_drift(fb, fa):
+            return _err(UNKNOWN, "多数元素的 ref 对应内容同时变化，ref 可能漂移，无法作为生效证据，需 L2")
         return Verdict(status=VERIFIED, reasons=["观察到可观测变化: " + "; ".join(changes[:5])],
                        checks=[{"check": "diff", "ok": True, "detail": "; ".join(changes[:5])}])
     if target is not None and target.get("role") in _compact.SELF_DRAWN_ROLES:

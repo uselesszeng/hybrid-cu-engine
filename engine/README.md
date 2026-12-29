@@ -32,6 +32,20 @@
 UIA 节点用 `control_type` / `patterns` / `offscreen` / `parent_ref` 字段，详见 `compact.py` 模块说明。
 `fixtures/` 里有 Web / Desktop 两类真实结构的样例。
 
+## 已知限制（如实）
+
+- **自动编号的 ref 可能漂移**：来源快照不带 `ref` 时，紧凑视图按裁剪后的文档顺序编号。被裁掉的节点
+  （不可见 / 重复容器 / 无名）不占编号，所以无关的隐藏节点插入不会引起漂移；但**可见**节点的插入仍会让
+  编号整体偏移。`verify.py` 对自动编号快照做漂移检测（多数共同 ref 的角色 / 名称同时变化、增删很少），
+  命中即降级为 `unknown`，而不是 `verified`。根本解法是驱动层提供稳定 ref（CDP `backendNodeId` / UIA `RuntimeId`）。
+- **密码 / 敏感值不进视图**：`type=password`、UIA `IsPassword`、显式 `sensitive` 的节点 `value` 固定遮蔽为 `••••`；
+  对已有内容的敏感输入框做 `type` 核验只能给 `unknown`。
+- **scroll / hover 不核验**：它们不改变状态，由驱动执行后直接记为 `read`，不触发重试与人工接管。
+- **预期在操作前已成立**：显式预期全部满足、但在操作前快照上也全部成立且快照无变化时，返回 `unknown`
+  （`already_satisfied = true`），不会被判为 `verified`。
+- **unknown 之后默认停止**：`run_actions(on_unknown="halt")`（默认）在某步 `unknown` 后不再执行后续写操作；
+  需要继续可传 `on_unknown="continue"`。
+
 ## 最小示例
 
 ```python

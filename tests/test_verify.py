@@ -182,5 +182,148 @@ class VerifyDesktopTest(unittest.TestCase):
         self.assertEqual(run_pair(p), run_pair(p))
 
 
+class AutoRefDriftTest(unittest.TestCase):
+    """H1：自动编号快照里无关插入不应让无效点击变 verified。"""
+
+    BEFORE = {"platform": "web", "source": "cdp", "url": "https://sandbox.local/search", "title": "搜索",
+              "nodes": [
+                  {"role": "web_area", "name": "搜索", "x": 0, "y": 0, "width": 1280, "height": 800},
+                  {"role": "textbox", "tag": "input", "name": "搜索关键词", "value": "", "x": 40, "y": 40, "width": 320, "height": 32},
+                  {"role": "button", "tag": "button", "name": "搜索", "x": 370, "y": 40, "width": 80, "height": 32},
+                  {"role": "text", "tag": "p", "name": "提示", "x": 40, "y": 80, "width": 100, "height": 20},
+              ]}
+
+    def _after_with(self, extra, index):
+        after = {"platform": "web", "source": "cdp", "url": "https://sandbox.local/search", "title": "搜索",
+                 "nodes": [dict(n) for n in self.BEFORE["nodes"]]}
+        after["nodes"].insert(index, extra)
+        return after
+
+    def test_auto_refs_resist_unrelated_insertion(self):
+        after = self._after_with({"tag": "div", "name": "", "visible": False, "x": 0, "y": 0, "width": 0, "height": 0}, 1)
+        v = verify.verify_write(self.BEFORE, {"type": "click", "ref": "@e2"}, after)
+        self.assertNotEqual(v["status"], "verified")
+        self.assertEqual(v["status"], "false_success")
+        # 隐藏节点被裁掉后才编号，前后 ref 一致
+        self.assertEqual(verify._compact.refs_of(verify._compact.compact(self.BEFORE)),
+                         verify._compact.refs_of(verify._compact.compact(after)))
+
+    def test_auto_refs_hidden_nodes_do_not_consume_numbers(self):
+        snap = {"platform": "web", "source": "cdp", "nodes": [
+            {"tag": "div", "visible": False, "width": 0, "height": 0},
+            {"tag": "button", "name": "A", "x": 0, "y": 0, "width": 10, "height": 10},
+            {"tag": "div", "visible": False, "width": 0, "height": 0},
+            {"tag": "button", "name": "B", "x": 0, "y": 20, "width": 10, "height": 10},
+        ]}
+        self.assertEqual([e["ref"] for e in verify._compact.compact(snap)["elements"]], ["@e0", "@e1"])
+
+    def test_auto_refs_visible_insertion_drift_is_unknown(self):
+        after = self._after_with({"tag": "div", "role": "banner", "name": "横幅", "x": 0, "y": 0, "width": 1280, "height": 30}, 1)
+        v = verify.verify_write(self.BEFORE, {"type": "click", "ref": "@e2"}, after)
+        self.assertEqual(v["status"], "unknown")
+        self.assertIn("漂移", v["reasons"][0])
+        self.assertTrue(verify.ref_drift(verify.fingerprint(self.BEFORE), verify.fingerprint(after)))
+
+    def test_explicit_refs_are_not_subject_to_drift_check(self):
+        # 同样是「全部元素身份变化、无增删」：显式 ref 时是真实的页面重绘，应 verified；自动编号时才降级
+        before = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
+            {"ref": "@e0", "role": "web_area", "name": "A", "x": 0, "y": 0, "width": 10, "height": 10},
+            {"ref": "@e1", "role": "textbox", "name": "x", "x": 0, "y": 0, "width": 10, "height": 10},
+            {"ref": "@e2", "role": "button", "name": "b", "x": 0, "y": 0, "width": 10, "height": 10},
+            {"ref": "@e3", "role": "text", "name": "t", "x": 0, "y": 0, "width": 10, "height": 10}]}
+        after = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
+            {"ref": "@e0", "role": "web_area", "name": "B", "x": 0, "y": 0, "width": 10, "height": 10},
+            {"ref": "@e1", "role": "link", "name": "y", "x": 0, "y": 0, "width": 10, "height": 10},
+            {"ref": "@e2", "role": "button", "name": "c", "x": 0, "y": 0, "width": 10, "height": 10},
+            {"ref": "@e3", "role": "text", "name": "s", "x": 0, "y": 0, "width": 10, "height": 10}]}
+        self.assertTrue(verify.ref_drift(verify.fingerprint(before), verify.fingerprint(after)))
+        self.assertEqual(verify.verify_write(before, {"type": "click", "ref": "@e2"}, after)["status"], "verified")
+        auto_b = {**before, "nodes": [{k: v for k, v in n.items() if k != "ref"} for n in before["nodes"]]}
+        auto_a = {**after, "nodes": [{k: v for k, v in n.items() if k != "ref"} for n in after["nodes"]]}
+        self.assertEqual(verify.verify_write(auto_b, {"type": "click", "ref": "@e2"}, auto_a)["status"], "unknown")
+
+
+class NonWriteAndVisualTest(unittest.TestCase):
+    """M2 / M3：scroll 非写操作；visual 预期直接 unknown；pressed 可显式检查。"""
+
+    def test_scroll_is_read_like(self):
+        p = pair("web_search_type")
+        before = helpers.load_fixture(p["before"])
+        v = verify.verify_write(before, {"type": "scroll", "ref": "@e0"}, before)
+        self.assertEqual(v["status"], "unknown")
+        self.assertNotIn("scroll", verify.WRITE_ACTIONS)
+
+    def test_visual_expect_is_unknown_even_on_plain_target(self):
+        p = pair("web_search_submit")
+        before, after = helpers.load_fixture(p["before"]), helpers.load_fixture(p["after"])
+        v = verify.verify_write(before, {"type": "click", "ref": "@e2", "expect": {"visual": True}}, before)
+        self.assertEqual(v["status"], "unknown")
+        self.assertIn("L2", v["reasons"][0])
+
+    def test_pressed_expect(self):
+        before = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
+            {"ref": "@e0", "role": "button", "name": "矩形", "x": 0, "y": 0, "width": 10, "height": 10, "pressed": False}]}
+        after = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
+            {"ref": "@e0", "role": "button", "name": "矩形", "x": 0, "y": 0, "width": 10, "height": 10, "pressed": True}]}
+        v = verify.verify_write(before, {"type": "click", "ref": "@e0", "expect": {"pressed": True}}, after)
+        self.assertEqual(v["status"], "verified")
+        self.assertEqual([c["check"] for c in v["checks"]], ["pressed"])
+        v2 = verify.verify_write(before, {"type": "click", "ref": "@e0", "expect": {"pressed": True}}, before)
+        self.assertEqual(v2["status"], "false_success")
+
+
+class AlreadySatisfiedTest(unittest.TestCase):
+    """M4：预期在操作前已成立且无变化 → 不是 verified。"""
+
+    def test_url_expect_already_satisfied(self):
+        p = pair("web_search_submit")
+        page = helpers.load_fixture(p["after"])
+        v = verify.verify_write(page, {"type": "click", "ref": "@e2", "expect": {"url_contains": "/results"}}, page)
+        self.assertEqual(v["status"], "unknown")
+        self.assertTrue(v["already_satisfied"])
+        self.assertIn("操作前已满足", v["reasons"][0])
+
+    def test_checked_expect_already_satisfied(self):
+        before = {"platform": "web", "source": "cdp", "url": "u", "nodes": [
+            {"ref": "@e0", "role": "checkbox", "name": "同意", "x": 0, "y": 0, "width": 10, "height": 10, "checked": True}]}
+        v = verify.verify_write(before, {"type": "click", "ref": "@e0", "expect": {"checked": True}}, before)
+        self.assertEqual(v["status"], "unknown")
+        self.assertTrue(v["already_satisfied"])
+
+    def test_already_satisfied_but_snapshot_changed_is_verified(self):
+        p = pair("web_search_type")
+        page = helpers.load_fixture(p["after"])
+        changed = {"platform": "web", "source": "cdp", "url": page["url"], "title": "变了", "nodes": page["nodes"]}
+        v = verify.verify_write(page, {"type": "click", "ref": "@e2", "expect": {"url_contains": "/search"}}, changed)
+        self.assertEqual(v["status"], "verified")
+        self.assertNotIn("already_satisfied", v)
+
+    def test_expect_not_satisfied_before_is_verified_normally(self):
+        v = run_pair(pair("web_search_submit"))
+        self.assertEqual(v["status"], "verified")
+        self.assertNotIn("already_satisfied", v)
+
+    def test_already_satisfied_is_not_success_in_interact(self):
+        from engine import interact
+        p = pair("web_search_submit")
+        page = helpers.load_fixture(p["after"])
+
+        class Same:
+            def observe(self):
+                import copy
+                return copy.deepcopy(page)
+
+            def perform(self, action):
+                return interact.ActionOutcome(True)
+
+            def request_takeover(self, reason, action=None):
+                return interact.TakeoverResult(True)
+
+        res = interact.run_actions(Same(), [interact.Action("click", "@e2", expect={"url_contains": "/results"})])
+        self.assertFalse(res.success)
+        self.assertTrue(res.steps[0].needs_vision)
+        self.assertFalse(res.takeover)
+
+
 if __name__ == "__main__":
     unittest.main()

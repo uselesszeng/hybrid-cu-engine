@@ -28,7 +28,11 @@
 2. 与父节点「名称 + 矩形」完全相同、且角色相同或为纯包裹容器（generic / group / pane）的非交互节点 → ``duplicate_container``
 3. 无名称、无值、非交互的节点 → ``unnamed_noninteractive``（根节点除外；子节点上提）
 
-ref 完整性：保留元素的 ``ref`` 始终原样透传；来源没有 ref 时按输入顺序赋 ``@eN``。
+ref 完整性：保留元素的 ``ref`` 始终原样透传；来源没有 ref 时按**裁剪后的文档顺序**赋 ``@eN``，
+被裁掉的节点不占编号（无关的隐藏节点插入不会让编号整体漂移）。若来源本身带 ref，则一律沿用。
+
+敏感值遮蔽：``type=password`` / UIA ``IsPassword`` / 显式 ``sensitive`` 的节点 ``sensitive = true``，
+``value`` 固定遮蔽为 ``••••``，明文不进 L0 视图。无几何信息的容器不会因「面积为 0」被判不可见。
 """
 from __future__ import annotations
 
@@ -59,7 +63,7 @@ _INPUT_TYPE_ROLE = {
     "reset": "button", "range": "slider", "file": "button", "image": "button",
     "color": "textbox", "date": "textbox", "datetime-local": "textbox",
     "email": "textbox", "month": "textbox", "number": "spinbutton",
-    "password": "textbox", "search": "searchbox", "tel": "textbox", "text": "textbox",
+    "password": "password", "search": "searchbox", "tel": "textbox", "text": "textbox",
     "time": "textbox", "url": "textbox", "week": "textbox",
 }
 
@@ -81,8 +85,11 @@ _UIA_ROLE = {
 INTERACTIVE_ROLES = {
     "button", "link", "textbox", "combobox", "checkbox", "radio", "slider", "option",
     "listitem", "tab", "menuitem", "treeitem", "spinbutton", "searchbox", "switch",
-    "canvas", "custom", "menuitemcheckbox", "menuitemradio",
+    "canvas", "custom", "menuitemcheckbox", "menuitemradio", "password",
 }
+
+# 敏感 / 密码节点的值在 L0 视图里固定用这个遮蔽
+MASKED_VALUE = "••••"
 
 # 自绘 / 画布类：结构化快照看不到内部状态，核验时只能给 unknown
 SELF_DRAWN_ROLES = {"canvas", "custom", "img", "video"}
@@ -155,6 +162,21 @@ def _rect(node: dict[str, Any]) -> tuple[int, int, int, int]:
             return 0
 
     return _i(x), _i(y), _i(w), _i(h)
+
+
+_GEOMETRY_KEYS = ("rect", "bounds", "width", "height", "right", "bottom")
+
+
+def _has_geometry(node: dict[str, Any]) -> bool:
+    """节点是否带任何尺寸信息；没有尺寸的容器不应因「面积为 0」被视为不可见。"""
+    return any(k in node and node[k] is not None for k in _GEOMETRY_KEYS)
+
+
+def _is_password(source: str, node: dict[str, Any], role: str) -> bool:
+    if role == "password" or _norm_key(node.get("type")) == "password":
+        return True
+    return source == "uia" and (node.get("is_password") is True or bool(node.get("IsPassword")))
+
 
 
 def _cdp_role(node: dict[str, Any]) -> str:
@@ -250,18 +272,27 @@ def normalize(snapshot: dict[str, Any]) -> list[Element]:
         states = _states(node, role)
         if node.get("ref") == focused_ref and "focused" not in states:
             states = ["focused"] + [s for s in states]
+        # 密码框（CDP type=password / UIA IsPassword）与显式 sensitive 节点：值一律遮蔽，不进 L0 视图
+        password = _is_password(source, node, role)
+        if password:
+            role = "password"
+        sensitive = bool(node.get("sensitive")) or password
+        raw_value = node.get("value") if node.get("value") is not None else node.get("legacy_value")
+        value = str(raw_value or "").strip()
+        if sensitive and value:
+            value = MASKED_VALUE
         e = Element(
             ref=str(node["ref"]),
             role=role,
             name=str(node.get("name") or node.get("aria_label") or node.get("placeholder") or "").strip(),
-            value=str(node.get("value") if node.get("value") is not None else node.get("legacy_value") or "").strip(),
+            value=value,
             x=x, y=y, w=w, h=h,
             depth=int(node.get("_depth") or 0),
             interactive=interactive,
-            visible=bool(visible) and (w > 0 or role in _ROOT_ROLES),
+            visible=bool(visible) and (w > 0 or role in _ROOT_ROLES or not _has_geometry(node)),
             enabled=bool(enabled),
             states=states,
-            sensitive=bool(node.get("sensitive")),
+            sensitive=sensitive,
             source=source,
         )
         e.actionable = e.visible and e.enabled and e.interactive and (w > 0 and h > 0)
@@ -273,6 +304,18 @@ def normalize(snapshot: dict[str, Any]) -> list[Element]:
 # ---------------------------------------------------------------------------
 # 裁剪 + 建视图
 # ---------------------------------------------------------------------------
+
+def _input_has_refs(raw_nodes: Any) -> bool:
+    """原始输入里是否已经有任何 ref（有则视为显式 ref 模式，不做重新编号）。"""
+    for n in raw_nodes or []:
+        if not isinstance(n, dict):
+            continue
+        if n.get("ref"):
+            return True
+        if _input_has_refs(n.get("children")):
+            return True
+    return False
+
 
 def compact(snapshot: dict[str, Any], *, max_elements: int | None = None) -> dict[str, Any]:
     """输入快照，输出紧凑视图字典（JSON 可序列化、确定性）。"""
@@ -317,15 +360,31 @@ def compact(snapshot: dict[str, Any], *, max_elements: int | None = None) -> dic
         by_ref[e.ref] = ne  # 后续子节点用裁剪后的 depth
         effective_parent[e.ref] = e.ref
 
+    # 自动编号模式（输入里没有任何 ref）：先裁剪再按文档顺序编号，
+    # 这样被裁掉的节点（不可见 / 重复容器 / 无名）不会占用编号，无关插入不会让 ref 整体漂移。
+    auto_refs = not _input_has_refs(snapshot.get("nodes") or [])
+    if auto_refs:
+        for i, e in enumerate(kept):
+            e.ref = f"@e{i}"
+        focused = _focused_ref(snapshot, kept)
+    else:
+        focused = _focused_ref(snapshot, kept)
+
     if max_elements is not None and max_elements >= 0 and len(kept) > max_elements:
-        kept = kept[:max_elements]
+        # 可操作元素优先，其余按文档顺序补齐；最终仍按文档顺序输出
+        priority = sorted(range(len(kept)), key=lambda i: (not kept[i].actionable, i))[:max_elements]
+        kept = [kept[i] for i in sorted(priority)]
+        if auto_refs:
+            for i, e in enumerate(kept):
+                e.ref = f"@e{i}"
+        focused = _focused_ref(snapshot, kept)
 
     view: dict[str, Any] = {
         "schema": VIEW_SCHEMA,
         "platform": snapshot.get("platform") or ("desktop" if elements and elements[0].source == "uia" else "web"),
         "source": elements[0].source if elements else _norm_key(snapshot.get("source")) or "cdp",
         "title": str(snapshot.get("title") or ""),
-        "focused_ref": _focused_ref(snapshot, kept),
+        "focused_ref": focused,
         "elements": [e.to_dict() for e in kept],
         "stats": {
             "input": len(elements),
@@ -396,7 +455,10 @@ def render_header(view: dict[str, Any]) -> str:
         head = f'[desktop] app={view.get("app", "")} title={view.get("title", "")}'
     if view.get("dialog"):
         d = view["dialog"]
-        head += f' dialog={d.get("type", "?")}:{d.get("message", "")}'
+        if isinstance(d, dict):
+            head += f' dialog={d.get("type", "?")}:{d.get("message", "")}'
+        else:
+            head += f" dialog={d}"
     if view.get("focused_ref"):
         head += f' focused={view["focused_ref"]}'
     return head

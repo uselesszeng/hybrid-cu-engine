@@ -197,12 +197,14 @@ def allocate(sections: list[Section], budget: int = TOTAL_BUDGET,
                 level = lv
                 break
         if level == -1:
-            if s.required and costs:
-                level = len(costs) - 1
-                overflow = True
-            else:
+            if not s.required:
                 choices[i] = SectionChoice(s.name, s.priority, -1, 0, "", False, s.required)
                 continue
+            overflow = True
+            if not costs:          # 必选分区却没有任何候选文本：视为超预算，调用方必须处理
+                choices[i] = SectionChoice(s.name, s.priority, -1, 0, "", True, s.required)
+                continue
+            level = len(costs) - 1
         cost = costs[level]
         remaining -= cost
         choices[i] = SectionChoice(s.name, s.priority, level, cost, s.variants[level],

@@ -73,6 +73,15 @@ class AllocateTest(unittest.TestCase):
         self.assertEqual([c.level for c in plan.sections], [0, 0])
         self.assertEqual(plan.total_tokens, 500)
 
+    def test_required_section_without_variants_is_overflow(self):
+        sections = [budget.Section("system", budget.PRIORITY_SYSTEM, [], required=True),
+                    budget.Section("task", budget.PRIORITY_TASK, ["T" * 100], required=True)]
+        plan = budget.allocate(sections, budget=1000, output_reserve=0)
+        self.assertTrue(plan.overflow)
+        self.assertEqual(plan.sections[0].level, -1)
+        self.assertTrue(plan.sections[0].overflow)
+        self.assertEqual(plan.sections[1].level, 0)
+
     def test_output_reserve(self):
         sections = [budget.Section("system", budget.PRIORITY_SYSTEM, ["S" * 400], required=True)]
         plan = budget.allocate(sections, budget=1000, output_reserve=2048)

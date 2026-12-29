@@ -152,5 +152,83 @@ class CompactNormalizationTest(unittest.TestCase):
         self.assertNotIn("@e6", compact.refs_of(v))   # @e5 不可见 → 子节点 @e6 也不可见
 
 
+class SensitiveAndGeometryTest(unittest.TestCase):
+    """M6 密码遮蔽 / M5 无几何容器 / L1 dialog 字符串 / L8 max_elements。"""
+
+    def test_cdp_password_is_masked(self):
+        snap = {"platform": "web", "source": "cdp", "nodes": [
+            {"ref": "@e0", "tag": "input", "type": "password", "name": "密码", "value": "S3cret!", "x": 0, "y": 0, "width": 10, "height": 10},
+            {"ref": "@e1", "tag": "input", "type": "text", "name": "账号", "value": "demo", "x": 0, "y": 20, "width": 10, "height": 10},
+        ]}
+        els = {e["ref"]: e for e in compact.compact(snap)["elements"]}
+        self.assertEqual(els["@e0"]["role"], "password")
+        self.assertTrue(els["@e0"]["sensitive"])
+        self.assertEqual(els["@e0"]["value"], compact.MASKED_VALUE)
+        self.assertNotIn("S3cret", compact.render(compact.compact(snap)))
+        self.assertEqual(els["@e1"]["value"], "demo")
+        self.assertFalse(els["@e1"]["sensitive"])
+
+    def test_uia_is_password_is_masked(self):
+        snap = {"platform": "desktop", "source": "uia", "nodes": [
+            {"ref": "@e0", "control_type": "Window", "name": "登录", "x": 0, "y": 0, "width": 100, "height": 100},
+            {"ref": "@e1", "control_type": "Edit", "name": "密码:", "value": "hunter2", "is_password": True,
+             "x": 0, "y": 0, "width": 10, "height": 10, "parent_ref": "@e0", "patterns": ["Value"]},
+        ]}
+        el = compact.compact(snap)["elements"][1]
+        self.assertEqual(el["role"], "password")
+        self.assertEqual(el["value"], compact.MASKED_VALUE)
+        self.assertTrue(el["actionable"])
+
+    def test_explicit_sensitive_value_masked_but_empty_stays_empty(self):
+        snap = {"platform": "web", "source": "cdp", "nodes": [
+            {"ref": "@e0", "tag": "input", "name": "卡号", "value": "6222000011112222", "sensitive": True, "x": 0, "y": 0, "width": 10, "height": 10},
+            {"ref": "@e1", "tag": "input", "name": "密码", "value": "", "sensitive": True, "x": 0, "y": 20, "width": 10, "height": 10},
+        ]}
+        els = {e["ref"]: e for e in compact.compact(snap)["elements"]}
+        self.assertEqual(els["@e0"]["value"], compact.MASKED_VALUE)
+        self.assertEqual(els["@e1"]["value"], "")
+
+    def test_container_without_geometry_keeps_children(self):
+        snap = {"platform": "web", "source": "cdp", "nodes": [
+            {"ref": "@e0", "role": "web_area", "name": "页", "x": 0, "y": 0, "width": 1280, "height": 800},
+            {"ref": "@e1", "role": "group", "name": "侧栏", "parent": "@e0"},                 # 无矩形
+            {"ref": "@e2", "role": "button", "name": "按钮", "x": 10, "y": 10, "width": 50, "height": 20, "parent": "@e1"},
+            {"ref": "@e3", "role": "group", "name": "", "parent": "@e0"},                      # 无矩形且无名 → 仍按规则 3 裁掉
+            {"ref": "@e4", "role": "button", "name": "按钮 2", "x": 10, "y": 40, "width": 50, "height": 20, "parent": "@e3"},
+        ]}
+        view = compact.compact(snap)
+        refs = compact.refs_of(view)
+        self.assertIn("@e1", refs)
+        self.assertIn("@e2", refs)
+        self.assertIn("@e4", refs)
+        self.assertNotIn("@e3", refs)
+        els = {e["ref"]: e for e in view["elements"]}
+        self.assertFalse(els["@e1"]["actionable"])           # 没有坐标，不可操作但保留
+        self.assertEqual(els["@e2"]["depth"], 2)
+        self.assertEqual(els["@e4"]["depth"], 1)
+
+    def test_zero_size_container_still_invisible(self):
+        # 明确给了 width/height=0 的容器仍视为不可见（与「没给几何信息」区分）
+        snap = {"platform": "web", "source": "cdp", "nodes": [
+            {"ref": "@e0", "role": "group", "name": "g", "width": 0, "height": 0},
+            {"ref": "@e1", "role": "button", "name": "b", "x": 0, "y": 0, "width": 10, "height": 10, "parent": "@e0"},
+        ]}
+        self.assertEqual(compact.refs_of(compact.compact(snap)), [])
+
+    def test_render_header_with_string_dialog(self):
+        view = compact.compact(helpers.load_fixture("web/web_alert_after.json"))
+        view["dialog"] = "confirm"
+        self.assertIn("dialog=confirm", compact.render_header(view))
+
+    def test_max_elements_prefers_actionable(self):
+        view = compact.compact(helpers.load_fixture("web/web_deep_dom_before.json"))
+        cut = compact.compact(helpers.load_fixture("web/web_deep_dom_before.json"), max_elements=8)
+        refs = compact.refs_of(cut)
+        self.assertEqual(len(refs), 8)
+        self.assertEqual(sum(1 for e in cut["elements"] if e["actionable"]), 6)   # 6 个可操作元素全部保留
+        self.assertEqual(refs, sorted(refs, key=lambda r: int(r[2:])))             # 仍按文档顺序
+        self.assertLessEqual(len(compact.render(cut)), len(compact.render(view)))
+
+
 if __name__ == "__main__":
     unittest.main()
