@@ -10,7 +10,7 @@
 - 实现 L0 紧凑视图、24K 预算器、写操作核验与动作编排
 - 新增 30 个 Web/Desktop 基准任务与操作前后快照配对
 - 登记备选课题 5.1 的 CNB 主仓与 GitHub 镜像地址，进展文档补充报名与备选情况
-- 参赛进展文档 docs/progress.md：报名状态、仓库镜像、阶段节点与下一步
+- 项目进展文档 docs/progress.md：报名状态、仓库镜像、阶段节点与下一步
 - 备选课题 5.1 独立仓库（事件驱动 Personal Agent）与 GitHub 镜像地址登记
 
 ### Fixed
@@ -20,6 +20,8 @@
 - 修复自动 ref 漂移误判、takeover 送驱动、滚动误判假成功、预期已满足误判与密码明文（现象：无 ref 快照插入隐藏节点后编号整体漂移，无效点击被判 verified；takeover 动作被送给驱动；仅滚动被判假成功并升级人工接管；预期在操作前已成立仍判 verified；密码框明文进入 L0 视图；父容器无几何信息连带裁掉可见子节点；某步 unknown 后仍继续执行写操作；根因：_assign_refs 在裁剪前编号且核验无漂移检测；execute_action 未识别 takeover 类型；scroll 列入 WRITE_ACTIONS；显式预期只检查操作后快照；normalize 未识别 type=password / IsPassword；可见性把「无几何信息」等同于「面积为 0」；run_actions 对 unknown 无停止策略；引入来源：commit 42486ff（最小可跑版本））
 
 ### Internal
+
+- CHANGELOG、NOTICE 与提案残留口径修正为预研项目（已报名，等待初筛）
 
 - README 与进展文档口径修正为课题 5.2 预研项目（已报名，等待初筛）
 - rebase reword 补齐 fix 提交四段（推送前改写 cc4dca9 / bafba0b 两条 fix 提交的 commit message，代码树不变）
