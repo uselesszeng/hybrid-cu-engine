@@ -64,7 +64,7 @@
 | 动作编排 | `engine/interact.py` | 统一动作抽象 + 自动核验；假成功重试后升级人工接管，unknown 交给 L2 |
 | 判分器 | `eval/judge.py` | 通过率、关键写操作假成功率、轮次、耗时、Token、人工接管准确率 |
 | 两条基线 | `baselines/` | 纯视觉 / 纯 CDP，用 `fixtures/` 快照回放，输出与引擎同格式 |
-| 快照样例 | `fixtures/` | 13 对操作前 / 后快照（Web 7 + Desktop 6），含假成功与自绘控件场景 |
+| 快照样例 | `fixtures/` | 13 对操作前 / 后快照（Web 8 + Desktop 5），含假成功与自绘控件场景 |
 
 ## 如何运行测试与判分
 

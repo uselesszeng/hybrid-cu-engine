@@ -21,6 +21,7 @@
 
 ### Internal
 
+- docs: 修正 README 快照样例平台计数为 Web 8 + Desktop 5
 - docs: 纳管课题 5.2 创空间演示页源码并统一预研口径
 - CHANGELOG、NOTICE 与提案残留口径修正为预研项目（已报名，等待初筛）
 
